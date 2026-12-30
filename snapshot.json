@@ -333,6 +333,17 @@
       "taskId": "",
       "note": "",
       "updatedAt": "30/12/69 12:11"
+    },
+    {
+      "id": "s_1798627446458",
+      "name": "test",
+      "category": "money",
+      "unit": "ชิ้น",
+      "qty": 0,
+      "target": 0,
+      "taskId": "",
+      "note": "",
+      "updatedAt": "30/12/69 17:44"
     }
   ],
   "weaponMedia": [
