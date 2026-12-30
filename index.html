@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ติดตามงาน Framingo (RP Tracker v7.5)</title>
+    <title>ติดตามงาน Framingo (RP Tracker v7.7)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,14 +45,106 @@
             from { opacity: 0; transform: translateY(16px) scale(0.95); }
             to { opacity: 1; transform: translateY(0) scale(1); }
         }
-        /* Read-Only Mode styling */
         body.readonly-mode [contenteditable="true"] { pointer-events: none; }
         body.readonly-mode .edit-only { display: none !important; }
+
+        /* Completed (100%) Radiant Aura Effects */
+        .completed-card {
+            position: relative;
+            overflow: hidden;
+            border-color: rgba(52, 211, 153, 0.55) !important;
+            background:
+                radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.22), transparent 55%),
+                radial-gradient(circle at 15% 90%, rgba(56, 189, 248, 0.14), transparent 50%),
+                rgba(15, 23, 42, 0.9) !important;
+            box-shadow:
+                0 0 0 1px rgba(52, 211, 153, 0.22),
+                0 0 24px rgba(16, 185, 129, 0.24),
+                0 0 48px rgba(45, 212, 191, 0.12);
+            animation: completedAuraPulse 3.2s ease-in-out infinite;
+        }
+        .completed-card::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: inherit;
+            padding: 1.5px;
+            background: conic-gradient(
+                from var(--aura-angle, 0deg),
+                rgba(52, 211, 153, 0.95),
+                rgba(110, 231, 183, 0.2),
+                rgba(56, 189, 248, 0.85),
+                rgba(251, 191, 36, 0.65),
+                rgba(52, 211, 153, 0.95)
+            );
+            -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            animation: completedBorderSpin 7s linear infinite;
+        }
+        .completed-card::after {
+            content: "";
+            position: absolute;
+            top: -40%;
+            left: -120%;
+            width: 65%;
+            height: 180%;
+            background: linear-gradient(
+                115deg,
+                transparent 0%,
+                rgba(167, 243, 208, 0.08) 42%,
+                rgba(255, 255, 255, 0.22) 50%,
+                rgba(110, 231, 183, 0.08) 58%,
+                transparent 100%
+            );
+            transform: skewX(-18deg);
+            pointer-events: none;
+            animation: completedSweep 4.8s ease-in-out infinite;
+        }
+        .completed-badge {
+            box-shadow: 0 0 16px rgba(16, 185, 129, 0.45);
+        }
+        .completed-bar {
+            box-shadow: 0 0 14px rgba(52, 211, 153, 0.75);
+        }
+        @keyframes completedAuraPulse {
+            0%, 100% {
+                box-shadow:
+                    0 0 0 1px rgba(52, 211, 153, 0.22),
+                    0 0 22px rgba(16, 185, 129, 0.22),
+                    0 0 44px rgba(45, 212, 191, 0.12);
+            }
+            50% {
+                box-shadow:
+                    0 0 0 1px rgba(110, 231, 183, 0.45),
+                    0 0 34px rgba(16, 185, 129, 0.42),
+                    0 0 68px rgba(56, 189, 248, 0.2);
+            }
+        }
+        @keyframes completedBorderSpin {
+            to { --aura-angle: 360deg; }
+        }
+        @keyframes completedSweep {
+            0%, 62% { left: -120%; opacity: 0; }
+            72% { opacity: 1; }
+            100% { left: 150%; opacity: 0; }
+        }
+        @property --aura-angle {
+            syntax: "<angle>";
+            inherits: false;
+            initial-value: 0deg;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .completed-card,
+            .completed-card::before,
+            .completed-card::after {
+                animation: none !important;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
-
-    <!-- Read-Only Banner (shown automatically when ?view=readonly) -->
     <div id="readOnlyBanner" class="hidden bg-indigo-600/20 border-b border-indigo-500/40 text-indigo-200 text-xs sm:text-sm py-2 px-4 text-center backdrop-blur-md">
         <span class="inline-flex items-center gap-2 font-medium">
             <i data-lucide="eye" class="w-4 h-4 text-indigo-400"></i>
@@ -60,7 +152,6 @@
         </span>
     </div>
 
-    <!-- Top Navigation Bar -->
     <header class="bg-slate-900/80 backdrop-blur-xl border-b border-slate-800/80 sticky top-0 z-30">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
@@ -70,9 +161,7 @@
                 </button>
                 <div class="min-w-0">
                     <div class="flex items-center gap-1.5">
-                        <h1 id="projectTitleDisplay" onclick="openEditProjectModal()" title="คลิกเพื่อแก้ไขชื่อกลุ่ม/แก๊ง" class="text-sm sm:text-lg font-bold text-white truncate cursor-pointer hover:text-indigo-300 transition-colors">
-                            เทพรักษา
-                        </h1>
+                        <h1 id="projectTitleDisplay" onclick="openEditProjectModal()" title="คลิกเพื่อแก้ไขชื่อกลุ่ม/แก๊ง" class="text-sm sm:text-lg font-bold text-white truncate cursor-pointer hover:text-indigo-300 transition-colors">เทพรักษา</h1>
                         <button onclick="openEditProjectModal()" class="edit-only text-slate-400 hover:text-indigo-400 p-1 rounded-lg hover:bg-slate-800 transition-colors shrink-0" title="แก้ไขชื่อกลุ่ม/แก๊งและโลโก้">
                             <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                         </button>
@@ -101,29 +190,15 @@
                         <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
                     </button>
                     <div id="exportMenu" class="hidden absolute right-0 mt-2 w-64 bg-slate-900 rounded-2xl shadow-2xl border border-slate-700/80 py-2 z-40">
-                        <button onclick="copyPendingSummary(); toggleExportMenu();" class="w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5">
-                            <i data-lucide="message-square-text" class="w-4 h-4 text-emerald-400"></i>คัดลอกสรุปแจ้งเตือน (Discord/LINE)
-                        </button>
-                        <button onclick="copyStashSummary(); toggleExportMenu();" class="w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5">
-                            <i data-lucide="package" class="w-4 h-4 text-amber-400"></i>คัดลอกสรุปคลังของกลาง
-                        </button>
-                        <button onclick="copyWeaponsSummary(); toggleExportMenu();" class="w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5">
-                            <i data-lucide="crosshair" class="w-4 h-4 text-rose-400"></i>คัดลอกสรุปทะเบียนปืน
-                        </button>
-                        <button onclick="exportCSV(); toggleExportMenu();" class="w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5">
-                            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-sky-400"></i>ดาวน์โหลด CSV (รวมคลัง+ปืน)
-                        </button>
-                        <button onclick="exportJSON(); toggleExportMenu();" class="w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5">
-                            <i data-lucide="file-json" class="w-4 h-4 text-amber-400"></i>สำรองข้อมูล (JSON)
-                        </button>
-                        <button onclick="document.getElementById('importJsonInput').click(); toggleExportMenu();" class="edit-only w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5">
-                            <i data-lucide="upload" class="w-4 h-4 text-indigo-400"></i>นำเข้าไฟล์สำรอง (JSON)
-                        </button>
+                        <button onclick="copyPendingSummary(); toggleExportMenu();" class="w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5"><i data-lucide="message-square-text" class="w-4 h-4 text-emerald-400"></i>คัดลอกสรุปแจ้งเตือน (Discord/LINE)</button>
+                        <button onclick="copyStashSummary(); toggleExportMenu();" class="w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5"><i data-lucide="package" class="w-4 h-4 text-amber-400"></i>คัดลอกสรุปคลังของกลาง</button>
+                        <button onclick="copyWeaponsSummary(); toggleExportMenu();" class="w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5"><i data-lucide="crosshair" class="w-4 h-4 text-rose-400"></i>คัดลอกสรุปทะเบียนปืน</button>
+                        <button onclick="exportCSV(); toggleExportMenu();" class="w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5"><i data-lucide="file-spreadsheet" class="w-4 h-4 text-sky-400"></i>ดาวน์โหลด CSV (รวมคลัง+ปืน)</button>
+                        <button onclick="exportJSON(); toggleExportMenu();" class="w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5"><i data-lucide="file-json" class="w-4 h-4 text-amber-400"></i>สำรองข้อมูล (JSON)</button>
+                        <button onclick="document.getElementById('importJsonInput').click(); toggleExportMenu();" class="edit-only w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5"><i data-lucide="upload" class="w-4 h-4 text-indigo-400"></i>นำเข้าไฟล์สำรอง (JSON)</button>
                         <input type="file" id="importJsonInput" accept="application/json,.json" onchange="importJSONFile(event)" class="hidden">
                         <div class="edit-only border-t border-slate-800 my-1"></div>
-                        <button onclick="confirmResetData(); toggleExportMenu();" class="edit-only w-full px-4 py-2.5 text-left text-sm text-rose-400 hover:bg-rose-500/10 flex items-center gap-2.5">
-                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>รีเซ็ตเป็นข้อมูลตัวอย่าง
-                        </button>
+                        <button onclick="confirmResetData(); toggleExportMenu();" class="edit-only w-full px-4 py-2.5 text-left text-sm text-rose-400 hover:bg-rose-500/10 flex items-center gap-2.5"><i data-lucide="rotate-ccw" class="w-4 h-4"></i>รีเซ็ตเป็นข้อมูลตัวอย่าง</button>
                     </div>
                 </div>
             </div>
@@ -131,37 +206,15 @@
     </header>
 
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-        <!-- KPI Summary Cards -->
         <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-            <div class="bg-slate-900/80 backdrop-blur border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
-                <div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-slate-400">สมาชิกทั้งหมด</span><div class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center"><i data-lucide="users" class="w-3.5 h-3.5"></i></div></div>
-                <div class="flex items-baseline gap-1.5"><span id="kpiTotalMembers" class="text-2xl font-bold text-white">0</span><span class="text-xs text-slate-400">คน</span></div>
-            </div>
-            <div class="bg-slate-900/80 backdrop-blur border border-emerald-500/30 rounded-2xl p-4 flex flex-col justify-between">
-                <div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-emerald-400">ส่งครบแล้ว</span><div class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></div></div>
-                <div class="flex items-baseline gap-1.5"><span id="kpiCompleted" class="text-2xl font-bold text-emerald-400">0</span><span class="text-xs text-emerald-400/70">คน</span></div>
-            </div>
-            <div class="bg-slate-900/80 backdrop-blur border border-amber-500/30 rounded-2xl p-4 flex flex-col justify-between">
-                <div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-amber-400">ส่งบางส่วน</span><div class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center"><i data-lucide="clock" class="w-3.5 h-3.5"></i></div></div>
-                <div class="flex items-baseline gap-1.5"><span id="kpiPartial" class="text-2xl font-bold text-amber-400">0</span><span class="text-xs text-amber-400/70">คน</span></div>
-            </div>
-            <div class="bg-slate-900/80 backdrop-blur border border-rose-500/30 rounded-2xl p-4 flex flex-col justify-between">
-                <div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-rose-400">ยังไม่ส่ง</span><div class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i></div></div>
-                <div class="flex items-baseline gap-1.5"><span id="kpiPending" class="text-2xl font-bold text-rose-400">0</span><span class="text-xs text-rose-400/70">คน</span></div>
-            </div>
-            <button type="button" onclick="openMoneyStashView()" title="คลิกเพื่อดูรายละเอียดเงินในคลังของกลาง" class="text-left bg-slate-900/80 backdrop-blur border border-amber-500/40 hover:border-amber-400/80 rounded-2xl p-4 flex flex-col justify-between transition-colors">
-                <div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-amber-300">เงินกองกลาง</span><div class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-300 flex items-center justify-center"><i data-lucide="wallet" class="w-3.5 h-3.5"></i></div></div>
-                <div class="flex items-baseline gap-1 flex-wrap"><span id="kpiVaultMoney" class="text-xl font-bold text-amber-300 truncate">0</span><span id="kpiVaultMoneyUnit" class="text-xs text-amber-300/80">$</span></div>
-                <p id="kpiVaultMoneySource" class="text-[10px] text-slate-400 truncate mt-1">คลังของกลาง</p>
-            </button>
-            <div class="bg-slate-900/80 backdrop-blur border border-indigo-500/30 rounded-2xl p-4 flex flex-col justify-between">
-                <div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-indigo-300">ความคืบหน้ารวม</span><span id="kpiProgressText" class="text-lg font-bold text-indigo-400">0%</span></div>
-                <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden mb-1.5"><div id="kpiProgressBar" class="bg-gradient-to-r from-indigo-500 to-emerald-400 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div></div>
-                <p id="kpiTaskCountDetail" class="text-[11px] text-slate-400">ส่งแล้ว 0 / 0 รายการ</p>
-            </div>
+            <div class="bg-slate-900/80 backdrop-blur border border-slate-800 rounded-2xl p-4 flex flex-col justify-between"><div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-slate-400">สมาชิกทั้งหมด</span><div class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center"><i data-lucide="users" class="w-3.5 h-3.5"></i></div></div><div class="flex items-baseline gap-1.5"><span id="kpiTotalMembers" class="text-2xl font-bold text-white">0</span><span class="text-xs text-slate-400">คน</span></div></div>
+            <div class="bg-slate-900/80 backdrop-blur border border-emerald-500/30 rounded-2xl p-4 flex flex-col justify-between"><div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-emerald-400">ส่งครบแล้ว</span><div class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></div></div><div class="flex items-baseline gap-1.5"><span id="kpiCompleted" class="text-2xl font-bold text-emerald-400">0</span><span class="text-xs text-emerald-400/70">คน</span></div></div>
+            <div class="bg-slate-900/80 backdrop-blur border border-amber-500/30 rounded-2xl p-4 flex flex-col justify-between"><div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-amber-400">ส่งบางส่วน</span><div class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center"><i data-lucide="clock" class="w-3.5 h-3.5"></i></div></div><div class="flex items-baseline gap-1.5"><span id="kpiPartial" class="text-2xl font-bold text-amber-400">0</span><span class="text-xs text-amber-400/70">คน</span></div></div>
+            <div class="bg-slate-900/80 backdrop-blur border border-rose-500/30 rounded-2xl p-4 flex flex-col justify-between"><div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-rose-400">ยังไม่ส่ง</span><div class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i></div></div><div class="flex items-baseline gap-1.5"><span id="kpiPending" class="text-2xl font-bold text-rose-400">0</span><span class="text-xs text-rose-400/70">คน</span></div></div>
+            <button type="button" onclick="openMoneyStashView()" title="คลิกเพื่อดูรายละเอียดเงินในคลังของกลาง" class="text-left bg-slate-900/80 backdrop-blur border border-amber-500/40 hover:border-amber-400/80 rounded-2xl p-4 flex flex-col justify-between transition-colors"><div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-amber-300">เงินกองกลาง</span><div class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-300 flex items-center justify-center"><i data-lucide="wallet" class="w-3.5 h-3.5"></i></div></div><div class="flex items-baseline gap-1 flex-wrap"><span id="kpiVaultMoney" class="text-xl font-bold text-amber-300 truncate">0</span><span id="kpiVaultMoneyUnit" class="text-xs text-amber-300/80">$</span></div><p id="kpiVaultMoneySource" class="text-[10px] text-slate-400 truncate mt-1">คลังของกลาง</p></button>
+            <div class="bg-slate-900/80 backdrop-blur border border-indigo-500/30 rounded-2xl p-4 flex flex-col justify-between"><div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-indigo-300">ความคืบหน้ารวม</span><span id="kpiProgressText" class="text-lg font-bold text-indigo-400">0%</span></div><div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden mb-1.5"><div id="kpiProgressBar" class="bg-gradient-to-r from-indigo-500 to-emerald-400 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div></div><p id="kpiTaskCountDetail" class="text-[11px] text-slate-400">ส่งแล้ว 0 / 0 รายการ</p></div>
         </section>
 
-        <!-- Member Toolbar -->
         <section id="memberToolbarSection" class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between bg-slate-900/80 backdrop-blur p-3.5 rounded-2xl border border-slate-800">
             <div class="flex flex-col sm:flex-row gap-3 flex-1">
                 <div class="relative flex-1 max-w-md">
@@ -175,26 +228,17 @@
                     <button onclick="setFilter('pending')" data-filter="pending" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">ยังไม่ส่ง</button>
                 </div>
             </div>
-            <button onclick="openAddMemberModal()" class="edit-only inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-lg shadow-indigo-500/20 shrink-0">
-                <i data-lucide="user-plus" class="w-4 h-4"></i>+ เพิ่มสมาชิก
-            </button>
+            <button onclick="openAddMemberModal()" class="edit-only inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-lg shadow-indigo-500/20 shrink-0"><i data-lucide="user-plus" class="w-4 h-4"></i>+ เพิ่มสมาชิก</button>
         </section>
 
-        <!-- Task Summary View -->
         <section id="taskSummarySection" class="hidden space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/80 backdrop-blur p-4 rounded-2xl border border-slate-800">
-                <div>
-                    <h2 class="text-base font-bold text-white">สรุปยอดของกองกลางแยกตามงาน</h2>
-                    <p class="text-xs text-slate-400">ดึงตัวเลขจากหมายเหตุของสมาชิกทุกคนมาคำนวณอัตโนมัติ (รองรับ 50,000 / 50k / 1.5m)</p>
-                </div>
-                <button onclick="copyAllTasksSummary()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 shrink-0">
-                    <i data-lucide="copy" class="w-4 h-4"></i>คัดลอกยอดรวมทุกงาน
-                </button>
+                <div><h2 class="text-base font-bold text-white">สรุปยอดของกองกลางแยกตามงาน</h2><p class="text-xs text-slate-400">ดึงตัวเลขจากหมายเหตุของสมาชิกทุกคนมาคำนวณอัตโนมัติ (รองรับ 50,000 / 50k / 1.5m)</p></div>
+                <button onclick="copyAllTasksSummary()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 shrink-0"><i data-lucide="copy" class="w-4 h-4"></i>คัดลอกยอดรวมทุกงาน</button>
             </div>
             <div id="taskSummaryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
-        <!-- Stash / Vault Section -->
         <section id="stashSection" class="hidden space-y-4">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div class="bg-slate-900/80 backdrop-blur border border-amber-500/30 rounded-2xl p-4"><span class="text-xs font-medium text-amber-300">รายการของกลางทั้งหมด</span><div class="mt-1 flex items-baseline gap-1.5"><span id="stashKpiTotal" class="text-2xl font-bold text-white">0</span><span class="text-xs text-slate-400">รายการ</span></div></div>
@@ -211,10 +255,7 @@
                     </div>
                     <div class="flex items-center gap-1.5">
                         <select id="stashCategoryFilter" onchange="renderStash()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-amber-500"></select>
-                        <button type="button" onclick="openStashCategoryModal(false)" class="edit-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-amber-300 border border-slate-700 hover:bg-slate-700 shrink-0">
-                            <i data-lucide="tags" class="w-4 h-4"></i>
-                            <span class="hidden sm:inline">จัดการหมวดหมู่</span>
-                        </button>
+                        <button type="button" onclick="openStashCategoryModal(false)" class="edit-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-amber-300 border border-slate-700 hover:bg-slate-700 shrink-0"><i data-lucide="tags" class="w-4 h-4"></i><span class="hidden sm:inline">จัดการหมวดหมู่</span></button>
                     </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -227,16 +268,7 @@
             <div class="bg-slate-900/80 backdrop-blur border border-slate-800 rounded-2xl overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase text-slate-400">
-                                <th class="py-3 px-4">รายการของกลาง</th>
-                                <th class="py-3 px-4">หมวดหมู่</th>
-                                <th class="py-3 px-4">คงเหลือ / เป้า</th>
-                                <th class="py-3 px-4">สถานะ</th>
-                                <th class="py-3 px-4">หมายเหตุ / ผู้ดูแล</th>
-                                <th class="edit-only py-3 px-4 text-right">ปรับยอด / จัดการ</th>
-                            </tr>
-                        </thead>
+                        <thead><tr class="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase text-slate-400"><th class="py-3 px-4">รายการของกลาง</th><th class="py-3 px-4">หมวดหมู่</th><th class="py-3 px-4">คงเหลือ / เป้า</th><th class="py-3 px-4">สถานะ</th><th class="py-3 px-4">หมายเหตุ / ผู้ดูแล</th><th class="edit-only py-3 px-4 text-right">ปรับยอด / จัดการ</th></tr></thead>
                         <tbody id="stashTableBody" class="divide-y divide-slate-800/70 text-sm"></tbody>
                     </table>
                 </div>
@@ -244,7 +276,6 @@
             </div>
         </section>
 
-        <!-- Weapon Registry View -->
         <section id="weaponRegistrySection" class="hidden space-y-4">
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div class="bg-slate-900/80 backdrop-blur border border-rose-500/30 rounded-2xl p-4"><span class="text-xs font-medium text-rose-300">ปืนทั้งหมดในกลุ่ม</span><div class="mt-1 flex items-baseline gap-1.5"><span id="weaponKpiTotal" class="text-2xl font-bold text-white">0</span><span class="text-xs text-slate-400">กระบอก</span></div></div>
@@ -253,7 +284,6 @@
                 <div class="bg-slate-900/80 backdrop-blur border border-slate-700 rounded-2xl p-4"><span class="text-xs font-medium text-slate-400">สูญหาย / รอตรวจสอบ</span><div class="mt-1 flex items-baseline gap-1.5"><span id="weaponKpiAlert" class="text-2xl font-bold text-rose-400">0</span><span class="text-xs text-slate-400">กระบอก</span></div></div>
             </div>
 
-            <!-- Two-row Toolbar for Weapon Registry -->
             <div class="flex flex-col gap-3 bg-slate-900/80 backdrop-blur p-3.5 rounded-2xl border border-slate-800">
                 <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
                     <div class="relative flex-1 min-w-[240px]">
@@ -283,7 +313,6 @@
             </div>
         </section>
 
-        <!-- Members Grid -->
         <section id="membersSection">
             <div id="membersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             <div id="emptyState" class="hidden bg-slate-900/60 rounded-2xl border border-dashed border-slate-700 p-12 text-center">
@@ -296,18 +325,15 @@
     </main>
 
     <footer class="py-4 text-center text-xs text-slate-500 border-t border-slate-800/70 bg-slate-950/50">
-        บันทึกข้อมูลอัตโนมัติใน IndexedDB (v7.5 + รองรับ ?view=readonly&amp;feed= / ?fb=) &bull; พื้นที่กว้างกว่า LocalStorage มาก
+        บันทึกข้อมูลอัตโนมัติใน IndexedDB (v7.7 + รองรับ ?view=readonly&amp;feed= / ?fb=) &bull; พื้นที่กว้างกว่า LocalStorage มาก
     </footer>
 
-    <!-- ================= MODALS ================= -->
+    <!-- Modals -->
     <div id="sharedMediaModal" class="hidden fixed inset-0 z-[72] overflow-y-auto">
         <div class="fixed inset-0 bg-black/75 backdrop-blur-sm" onclick="closeSharedMediaModal()"></div>
         <div class="flex min-h-full items-center justify-center p-4">
             <div class="relative w-full max-w-2xl bg-slate-900 rounded-3xl shadow-2xl border border-slate-700/80 overflow-hidden fade-in flex flex-col max-h-[88vh]">
-                <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
-                    <div><h2 class="text-base font-bold text-white">คลังรูปปืนใช้ร่วมกัน (Shared Media)</h2><p class="text-xs text-slate-400">อัปโหลดครั้งเดียว แล้วใช้ซ้ำกับปืนหลายกระบอกหรือทั้งรุ่นได้</p></div>
-                    <button onclick="closeSharedMediaModal()" class="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
-                </div>
+                <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60"><div><h2 class="text-base font-bold text-white">คลังรูปปืนใช้ร่วมกัน (Shared Media)</h2><p class="text-xs text-slate-400">อัปโหลดครั้งเดียว แล้วใช้ซ้ำกับปืนหลายกระบอกหรือทั้งรุ่นได้</p></div><button onclick="closeSharedMediaModal()" class="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button></div>
                 <div class="p-5 border-b border-slate-800 bg-slate-900 space-y-3">
                     <form onsubmit="addSharedMedia(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         <input type="text" id="sharedMediaNameInput" placeholder="ชื่อรูป เช่น Schofield หลัก" required class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
@@ -528,7 +554,6 @@
         const IDB_STORE = 'state_store';
         const IDB_RECORD_KEY = 'main_state';
 
-        // ---- URL Parameters for External Read-Only Feed / Firebase ----
         const urlParams = new URLSearchParams(window.location.search);
         const viewParam = urlParams.get('view');
         const feedParam = urlParams.get('feed');
@@ -536,12 +561,7 @@
         let isReadOnlyMode = viewParam === 'readonly';
 
         function isValidSnapshot(data) {
-            return Boolean(
-                data &&
-                typeof data === 'object' &&
-                Array.isArray(data.masterTasks) &&
-                Array.isArray(data.members)
-            );
+            return Boolean(data && typeof data === 'object' && Array.isArray(data.masterTasks) && Array.isArray(data.members));
         }
 
         async function fetchRemoteSnapshot(remoteUrl) {
@@ -573,7 +593,6 @@
             const banner = document.getElementById('readOnlyBanner');
             if (banner) banner.classList.remove('hidden');
         }
-        // --------------------------------------------------------------
 
         const DEFAULT_MASTER_TASKS = [
             { id: 't1', title: 'ส่งเงิน' },
@@ -589,6 +608,31 @@
             { id: 'red', label: 'ของแดง / ผิดกฎหมาย' },
             { id: 'gear', label: 'ยา / เกราะ / ยุทธปัจจัย' }
         ];
+
+        const TASK_THEMES = [
+            { card: 'bg-amber-950/35 border-amber-500/40 border-l-4 border-l-amber-400', dot: 'bg-amber-400', title: 'text-amber-200', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', input: 'focus:border-amber-400/70' },
+            { card: 'bg-sky-950/35 border-sky-500/40 border-l-4 border-l-sky-400', dot: 'bg-sky-400', title: 'text-sky-200', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30', input: 'focus:border-sky-400/70' },
+            { card: 'bg-emerald-950/35 border-emerald-500/40 border-l-4 border-l-emerald-400', dot: 'bg-emerald-400', title: 'text-emerald-200', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', input: 'focus:border-emerald-400/70' },
+            { card: 'bg-orange-950/35 border-orange-500/40 border-l-4 border-l-orange-400', dot: 'bg-orange-400', title: 'text-orange-200', badge: 'bg-orange-500/15 text-orange-300 border-orange-500/30', input: 'focus:border-orange-400/70' },
+            { card: 'bg-rose-950/35 border-rose-500/40 border-l-4 border-l-rose-400', dot: 'bg-rose-400', title: 'text-rose-200', badge: 'bg-rose-500/15 text-rose-300 border-rose-500/30', input: 'focus:border-rose-400/70' },
+            { card: 'bg-violet-950/35 border-violet-500/40 border-l-4 border-l-violet-400', dot: 'bg-violet-400', title: 'text-violet-200', badge: 'bg-violet-500/15 text-violet-300 border-violet-500/30', input: 'focus:border-violet-400/70' },
+            { card: 'bg-teal-950/35 border-teal-500/40 border-l-4 border-l-teal-400', dot: 'bg-teal-400', title: 'text-teal-200', badge: 'bg-teal-500/15 text-teal-300 border-teal-500/30', input: 'focus:border-teal-400/70' },
+            { card: 'bg-fuchsia-950/35 border-fuchsia-500/40 border-l-4 border-l-fuchsia-400', dot: 'bg-fuchsia-400', title: 'text-fuchsia-200', badge: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30', input: 'focus:border-fuchsia-400/70' }
+        ];
+
+        function getTaskTheme(task) {
+            const key = String((task && (task.id || task.title)) || '');
+            const title = String((task && task.title) || '');
+            if (key === 't1' || /เงิน/.test(title)) return TASK_THEMES[0];
+            if (key === 't2' || /เหมือง|แร่/.test(title)) return TASK_THEMES[1];
+            if (key === 't3' || /ไม้/.test(title)) return TASK_THEMES[2];
+            if (key === 't4' || /อาหาร/.test(title)) return TASK_THEMES[3];
+            if (key === 't5' || /แดง|ผิดกฎหมาย/.test(title)) return TASK_THEMES[4];
+            if (key === 't6' || /ปืน|คลัง/.test(title)) return TASK_THEMES[5];
+            let hash = 0;
+            for (let i = 0; i < key.length; i++) hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+            return TASK_THEMES[hash % TASK_THEMES.length];
+        }
 
         let state = { projectTitle: 'เทพรักษา', gangLogo: '', masterTasks: [], members: [], stashCategories: [], stash: [], weaponMedia: [], weapons: [] };
         let currentFilter = 'all', currentView = 'members', currentWeaponModel = 'all', activeMemberId = null, activeTaskId = null, confirmCallback = null, stashFormReopenAfterCat = false, pendingImportSnapshot = null, pendingSharedMediaImage = '', idbReady = null;
@@ -640,11 +684,59 @@
         async function saveState() {
             if (isReadOnlyMode) return;
             const ok = await writeIDBState(state);
-            if (!ok) {
-                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-                catch (_) { showToast('บันทึกข้อมูลไม่สำเร็จ พื้นที่เต็ม'); }
-            }
+            try {
+                const lite = makeLiteMirror(state);
+                if (lite) localStorage.setItem(STORAGE_KEY, JSON.stringify(lite));
+            } catch (_) {}
+            if (!ok) showToast('บันทึก IndexedDB ไม่สำเร็จ ใช้สำรองใน LocalStorage แทน');
         }
+
+        function makeLiteMirror(srcState) {
+            try {
+                const clone = JSON.parse(JSON.stringify(srcState || {}));
+                if (typeof clone.gangLogo === 'string' && clone.gangLogo.startsWith('data:')) clone.gangLogo = '';
+                if (Array.isArray(clone.weaponMedia)) {
+                    clone.weaponMedia = clone.weaponMedia.map(m => ({ ...m, src: (typeof m.src === 'string' && m.src.startsWith('data:')) ? '' : (m.src || '') }));
+                }
+                if (Array.isArray(clone.weapons)) {
+                    clone.weapons = clone.weapons.map(w => ({ ...w, image: (typeof w.image === 'string' && w.image.startsWith('data:')) ? '' : (w.image || '') }));
+                }
+                return clone;
+            } catch (_) { return null; }
+        }
+        async function recoverFromAllSources() {
+            const def = createDefaultState();
+            const candidates = [];
+            const idb = await readIDBState();
+            if (isValidSnapshot(idb)) candidates.push({ label: 'IndexedDB (v72)', data: normalizeSnapshot(idb, def) });
+            const snaps = collectLocalStorageSnapshots();
+            snaps.forEach(s => candidates.push({ label: 'LocalStorage: ' + s.key, data: normalizeSnapshot(s.data, def) }));
+            if (!candidates.length) { showToast('ไม่พบข้อมูลสำรองในเครื่อง'); return; }
+            candidates.sort((a, b) => {
+                const sa = (a.data.members?.length || 0) * 10 + (a.data.weapons?.length || 0) * 3 + (a.data.stash?.length || 0) * 2;
+                const sb = (b.data.members?.length || 0) * 10 + (b.data.weapons?.length || 0) * 3 + (b.data.stash?.length || 0) * 2;
+                return sb - sa;
+            });
+            let merged = candidates[0].data;
+            for (let i = 1; i < candidates.length; i++) {
+                const next = candidates[i].data;
+                merged = deduplicateWeaponMedia({
+                    projectTitle: merged.projectTitle || next.projectTitle,
+                    gangLogo: merged.gangLogo || next.gangLogo || '',
+                    masterTasks: mergeById(merged.masterTasks, next.masterTasks),
+                    members: mergeById(merged.members, next.members),
+                    stashCategories: mergeById(merged.stashCategories, next.stashCategories),
+                    stash: mergeById(merged.stash, next.stash),
+                    weaponMedia: mergeById(merged.weaponMedia, next.weaponMedia),
+                    weapons: mergeById(merged.weapons, next.weapons)
+                });
+            }
+            state = merged;
+            await saveState();
+            renderAll();
+            showToast(`กู้คืนข้อมูลจาก ${candidates.length} แหล่งเรียบร้อย (สมาชิก ${state.members.length} คน, ปืน ${state.weapons.length} กระบอก)`);
+        }
+
         function mergeById(a, b) { const map = new Map(); [...(Array.isArray(b) ? b : []), ...(Array.isArray(a) ? a : [])].forEach((item, i) => { if (!item) return; const key = item.id || `auto_${i}_${item.serial || ''}`; const prev = map.get(key); if (!prev) map.set(key, { ...item, id: item.id || key }); else map.set(key, { ...prev, ...item, tasks: { ...(prev.tasks || {}), ...(item.tasks || {}) }, personalTasks: (item.personalTasks && item.personalTasks.length) ? item.personalTasks : (prev.personalTasks || []) }); }); return Array.from(map.values()); }
         function normalizeSnapshot(parsed, fallback) {
             const cats = Array.isArray(parsed.stashCategories) && parsed.stashCategories.length ? parsed.stashCategories : JSON.parse(JSON.stringify(DEFAULT_STASH_CATEGORIES));
@@ -661,24 +753,11 @@
         async function loadState() {
             const def = createDefaultState();
             const remoteData = await tryLoadRemoteState(def);
-            if (remoteData) {
-                state = remoteData;
-                applyReadOnlyUI();
-                return;
-            }
+            if (remoteData) { state = remoteData; applyReadOnlyUI(); return; }
             const idbData = await readIDBState();
-            if (idbData && Array.isArray(idbData.masterTasks) && Array.isArray(idbData.members)) {
-                state = normalizeSnapshot(idbData, def);
-                applyReadOnlyUI();
-                return;
-            }
+            if (idbData && Array.isArray(idbData.masterTasks) && Array.isArray(idbData.members)) { state = normalizeSnapshot(idbData, def); applyReadOnlyUI(); return; }
             const snaps = collectLocalStorageSnapshots();
-            if (!snaps.length) {
-                state = def;
-                await saveState();
-                applyReadOnlyUI();
-                return;
-            }
+            if (!snaps.length) { state = def; await saveState(); applyReadOnlyUI(); return; }
             let merged = normalizeSnapshot(snaps[0].data, def);
             for (let i = 1; i < snaps.length; i++) { const next = normalizeSnapshot(snaps[i].data, def); merged = { projectTitle: merged.projectTitle !== def.projectTitle ? merged.projectTitle : next.projectTitle, gangLogo: merged.gangLogo || next.gangLogo || '', masterTasks: mergeById(merged.masterTasks, next.masterTasks), members: mergeById(merged.members, next.members), stashCategories: mergeById(merged.stashCategories, next.stashCategories), stash: mergeById(merged.stash, next.stash), weaponMedia: mergeById(merged.weaponMedia, next.weaponMedia), weapons: next.weapons.length ? mergeById(merged.weapons, next.weapons) : merged.weapons }; }
             state = deduplicateWeaponMedia(merged);
@@ -706,10 +785,7 @@
         function openMoneyStashView() {
             switchView('stash');
             const cats = state.stashCategories || [];
-            if (cats.some(c => c.id === 'money')) {
-                document.getElementById('stashCategoryFilter').value = 'money';
-                renderStash();
-            }
+            if (cats.some(c => c.id === 'money')) { document.getElementById('stashCategoryFilter').value = 'money'; renderStash(); }
         }
 
         function renderKPIs() {
@@ -759,7 +835,7 @@
         function getTaskSummary(task) { let done = 0, review = 0, pending = 0, totalAmount = 0; const entries = state.members.map(m => { const data = (m.tasks && m.tasks[task.id]) || { status: 'pending', note: '', updatedAt: '' }; if (data.status === 'done') done++; else if (data.status === 'review') review++; else pending++; const amount = parseNoteAmount(data.note); if (data.status !== 'pending') totalAmount += amount; return { member: m, status: data.status || 'pending', note: data.note || '', updatedAt: data.updatedAt || '', amount }; }); return { task, done, review, pending, total: state.members.length, totalAmount, entries }; }
         function renderAll() { document.getElementById('projectTitleDisplay').textContent = state.projectTitle; document.getElementById('masterBtnLabel').textContent = `จัดการงานหลัก (${state.masterTasks.length} รายการ)`; document.getElementById('sharedMediaCountLabel').textContent = (state.weaponMedia || []).length; renderGangLogoHeader(); populateStashCategorySelects(); renderKPIs(); if (currentView === 'tasks') renderTaskSummary(); else if (currentView === 'stash') renderStash(); else if (currentView === 'weapons') renderWeaponRegistry(); else renderMembers(); lucide.createIcons(); }
         function getStashStatus(item) { const qty = Number(item.qty) || 0, target = Number(item.target) || 0; if (qty <= 0) return 'empty'; if (target > 0 && qty < target) return 'low'; return 'ok'; }
-        function renderStash() { const items = state.stash || []; let ok = 0, low = 0, emptyCount = 0; items.forEach(i => { const st = getStashStatus(i); if (st === 'ok') ok++; else if (st === 'low') low++; else emptyCount++; }); document.getElementById('stashKpiTotal').textContent = items.length; document.getElementById('stashKpiOk').textContent = ok; document.getElementById('stashKpiLow').textContent = low; document.getElementById('stashKpiEmpty').textContent = emptyCount; const q = (document.getElementById('stashSearchInput').value || '').trim().toLowerCase(), cat = document.getElementById('stashCategoryFilter').value; const filtered = items.filter(i => (cat === 'all' || i.category === cat) && (!q || [i.name, i.note, getStashCategoryLabel(i.category)].join(' ').toLowerCase().includes(q))); const tbody = document.getElementById('stashTableBody'), emptyEl = document.getElementById('stashEmptyState'); if (!filtered.length) { tbody.innerHTML = ''; emptyEl.classList.remove('hidden'); return; } emptyEl.classList.add('hidden'); tbody.innerHTML = filtered.map(item => { const st = getStashStatus(item), badge = st === 'ok' ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">พอใช้</span>' : st === 'low' ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">ใกล้หมด</span>' : '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">ขาดแคลน</span>'; const step = item.category === 'money' ? 5000 : 1; return `<tr class="hover:bg-slate-800/40"><td class="py-3 px-4 font-semibold text-white">${escapeHtml(item.name)}</td><td class="py-3 px-4 text-xs text-slate-300">${escapeHtml(getStashCategoryLabel(item.category))}</td><td class="py-3 px-4 font-mono text-amber-300 font-semibold">${Number(item.qty || 0).toLocaleString('th-TH')} ${escapeHtml(item.unit || '')}</td><td class="py-3 px-4">${badge}</td><td class="py-3 px-4 text-xs text-slate-400">${escapeHtml(item.note || '-')}</td><td class="edit-only py-3 px-4 text-right whitespace-nowrap"><button onclick="adjustStashQty('${item.id}', -${step})" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-rose-300 text-xs font-bold mr-1">-${step.toLocaleString('th-TH')}</button><button onclick="adjustStashQty('${item.id}', ${step})" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500/20 text-emerald-300 text-xs font-bold mr-2">+${step.toLocaleString('th-TH')}</button><button onclick="openEditStashModal('${item.id}')" class="p-1.5 text-slate-400 hover:text-indigo-400 rounded-lg"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteStashItem('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`; }).join(''); lucide.createIcons(); }
+        function renderStash() { const items = state.stash || []; let ok = 0, low = 0, emptyCount = 0; items.forEach(i => { const st = getStashStatus(i); if (st === 'ok') ok++; else if (st === 'low') low++; else emptyCount++; }); document.getElementById('stashKpiTotal').textContent = items.length; document.getElementById('stashKpiOk').textContent = ok; document.getElementById('stashKpiLow').textContent = low; document.getElementById('stashKpiEmpty').textContent = emptyCount; const q = (document.getElementById('stashSearchInput').value || '').trim().toLowerCase(), cat = document.getElementById('stashCategoryFilter').value; const filtered = items.filter(i => (cat === 'all' || i.category === cat) && (!q || [i.name, i.note, getStashCategoryLabel(i.category)].join(' ').toLowerCase().includes(q))); const tbody = document.getElementById('stashTableBody'), emptyEl = document.getElementById('stashEmptyState'); if (!filtered.length) { tbody.innerHTML = ''; emptyEl.classList.remove('hidden'); return; } emptyEl.classList.add('hidden'); tbody.innerHTML = filtered.map(item => { const st = getStashStatus(item), badge = st === 'ok' ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">พอใช้</span>' : st === 'low' ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">ใกล้หมด</span>' : '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">ขาดแคลน</span>'; const step = item.category === 'money' ? 5000 : 1; const linkedTask = item.taskId ? state.masterTasks.find(t => t.id === item.taskId) : null; const linkedTheme = linkedTask ? getTaskTheme(linkedTask) : null; return `<tr class="hover:bg-slate-800/40"><td class="py-3 px-4 font-semibold text-white"><div class="flex items-center gap-2">${linkedTheme ? `<span class="w-2 h-2 rounded-full ${linkedTheme.dot} shrink-0"></span>` : ''}<span>${escapeHtml(item.name)}</span></div></td><td class="py-3 px-4 text-xs text-slate-300">${escapeHtml(getStashCategoryLabel(item.category))}</td><td class="py-3 px-4 font-mono text-amber-300 font-semibold">${Number(item.qty || 0).toLocaleString('th-TH')} ${escapeHtml(item.unit || '')}</td><td class="py-3 px-4">${badge}</td><td class="py-3 px-4 text-xs text-slate-400">${escapeHtml(item.note || '-')}${linkedTask ? ` <span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] border ${linkedTheme.badge}">${escapeHtml(linkedTask.title)}</span>` : ''}</td><td class="edit-only py-3 px-4 text-right whitespace-nowrap"><button onclick="adjustStashQty('${item.id}', -${step})" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-rose-300 text-xs font-bold mr-1">-${step.toLocaleString('th-TH')}</button><button onclick="adjustStashQty('${item.id}', ${step})" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500/20 text-emerald-300 text-xs font-bold mr-2">+${step.toLocaleString('th-TH')}</button><button onclick="openEditStashModal('${item.id}')" class="p-1.5 text-slate-400 hover:text-indigo-400 rounded-lg"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteStashItem('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`; }).join(''); lucide.createIcons(); }
         function populateStashTaskSelect(selId = '') { document.getElementById('stashTaskLinkInput').innerHTML = `<option value="">ไม่ผูกกับงานหลัก</option>` + state.masterTasks.map(t => `<option value="${t.id}" ${t.id === selId ? 'selected' : ''}>${escapeHtml(t.title)}</option>`).join(''); }
         function openAddStashModal() { if (isReadOnlyMode) return; stashFormReopenAfterCat = false; document.getElementById('stashFormTitle').textContent = 'เพิ่มของกลางเข้าคลัง'; ['editStashId','stashNameInput','stashCustomCategoryInput','stashNoteInput'].forEach(id => document.getElementById(id).value = ''); document.getElementById('stashUnitInput').value = 'ชิ้น'; document.getElementById('stashQtyInput').value = '0'; document.getElementById('stashTargetInput').value = '0'; populateStashCategorySelects(''); populateStashTaskSelect(''); document.getElementById('stashFormModal').classList.remove('hidden'); lucide.createIcons(); }
         function openEditStashModal(id) { if (isReadOnlyMode) return; const item = (state.stash || []).find(x => x.id === id); if (!item) return; stashFormReopenAfterCat = false; document.getElementById('stashFormTitle').textContent = 'แก้ไขของกลาง'; document.getElementById('editStashId').value = item.id; document.getElementById('stashNameInput').value = item.name || ''; document.getElementById('stashUnitInput').value = item.unit || 'ชิ้น'; document.getElementById('stashQtyInput').value = item.qty ?? 0; document.getElementById('stashTargetInput').value = item.target ?? 0; document.getElementById('stashNoteInput').value = item.note || ''; populateStashCategorySelects(item.category || ''); populateStashTaskSelect(item.taskId || ''); document.getElementById('stashFormModal').classList.remove('hidden'); lucide.createIcons(); }
@@ -791,7 +867,7 @@
             if (currentWeaponModel !== 'all' && !modelMap[currentWeaponModel]) currentWeaponModel = 'all';
             document.getElementById('weaponModelFilter').innerHTML = `<option value="all">ชนิด/รุ่นทั้งหมด (${weapons.length})</option>` + entries.map(([m, c]) => `<option value="${escapeHtml(m)}" ${currentWeaponModel === m ? 'selected' : ''}>${escapeHtml(m)} (${c})</option>`).join('');
             const allCls = currentWeaponModel === 'all' ? 'bg-rose-600 text-white border-rose-500' : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600';
-            document.getElementById('weaponModelBreakdown').innerHTML = `<button onclick="selectWeaponModel('all')" class="px-3 py-1.5 rounded-xl text-xs border ${allCls}">ทั้งหมด <strong>${weapons.length}</strong></button>` + entries.map(([m, c]) => `<button onclick="selectWeaponModel('${escapeHtml(m).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl text-xs border ${currentWeaponModel === m ? 'bg-rose-600 text-white border-rose-500' : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-rose-500/50'}">${escapeHtml(m)} <strong>${c}</strong> กระบอก</button>`).join('');
+            document.getElementById('weaponModelBreakdown').innerHTML = `<button onclick="selectWeaponModel('all')" class="px-3 py-1.5 rounded-xl text-xs border ${allCls}">ทั้งหมด <strong>${weapons.length}</strong></button>` + entries.map(([m, c]) => `<button onclick="selectWeaponModel('${escapeHtml(m).replace(/'/g, "&#39;")}')" class="px-3 py-1.5 rounded-xl text-xs border ${currentWeaponModel === m ? 'bg-rose-600 text-white border-rose-500' : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-rose-500/50'}">${escapeHtml(m)} <strong>${c}</strong> กระบอก</button>`).join('');
             const q = (document.getElementById('weaponSearchInput').value || '').trim().toLowerCase(), st = document.getElementById('weaponStatusFilter').value;
             const filtered = weapons
                 .filter(w => (currentWeaponModel === 'all' || (w.model || 'ไม่ระบุรุ่น').trim() === currentWeaponModel) && (st === 'all' || w.status === st) && (!q || [w.serial, w.model, w.note, getOwnerName(w.ownerId)].join(' ').toLowerCase().includes(q)))
@@ -816,15 +892,96 @@
         async function importWeaponsFromMembers() { if (isReadOnlyMode) return; if (!state.weapons) state.weapons = []; const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); let added = 0; state.members.forEach(m => { const note = ((m.tasks && m.tasks.t6 && m.tasks.t6.note) || '').trim(); if (!note) return; const match = note.match(/#[A-Za-z0-9_-]+/); const serial = match ? match[0] : `AUTO-${m.code || m.id}`; if (!state.weapons.some(w => w.serial.toLowerCase() === serial.toLowerCase())) { state.weapons.push({ id: 'w_' + Date.now() + '_' + added, serial, model: note.replace(match ? match[0] : '', '').trim() || 'ปืนจากบันทึกสมาชิก', ownerId: m.id, status: m.tasks.t6.status === 'done' ? 'issued' : 'review', note: 'ซิงค์จากงาน t6', mediaId: '', image: '', updatedAt: now }); added++; } }); await saveState(); renderAll(); showToast(`ซิงค์ปืนเพิ่ม ${added} กระบอก`); }
         function copyWeaponsSummary() { const weapons = [...(state.weapons || [])].sort((a, b) => String(a.serial || '').localeCompare(String(b.serial || ''), 'th', { numeric: true, sensitivity: 'base' })); navigator.clipboard.writeText([`🔫 ทะเบียนปืนกลุ่ม: ${state.projectTitle} (รวม ${weapons.length} กระบอก)`, '', ...weapons.map((w, i) => `${i + 1}. ${w.serial} | ${w.model} | ผู้ถือ: ${getOwnerName(w.ownerId)}`)].join('\n')).then(() => showToast('คัดลอกสรุปทะเบียนปืนแล้ว')); }
         function setFilter(filter) { currentFilter = filter; document.querySelectorAll('.filter-btn').forEach(btn => { btn.className = btn.dataset.filter === filter ? 'filter-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-indigo-600 text-white' : 'filter-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700'; }); renderMembers(); }
-        function renderMembers() { const grid = document.getElementById('membersGrid'), empty = document.getElementById('emptyState'), q = document.getElementById('searchInput').value.trim().toLowerCase(); const filtered = state.members.filter(m => { const s = getMemberStats(m); if (currentFilter !== 'all' && s.status !== currentFilter) return false; if (!q) return true; return [m.name, m.role, m.code, m.contact, ...s.allTasks.map(t => t.data.note)].join(' ').toLowerCase().includes(q); }); if (!filtered.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); lucide.createIcons(); return; } empty.classList.add('hidden'); grid.innerHTML = filtered.map(m => { const s = getMemberStats(m), badge = s.status === 'completed' ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">ส่งครบแล้ว</span>' : s.status === 'partial' ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">ส่งบางส่วน</span>' : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">ยังไม่ส่ง</span>'; return `<div onclick="openMemberDetailModal('${m.id}')" class="bg-slate-900/80 backdrop-blur rounded-2xl border border-slate-800 hover:border-indigo-500/50 p-4 cursor-pointer transition-all hover:-translate-y-0.5 flex flex-col gap-3"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><h3 class="text-sm font-bold text-white truncate">${escapeHtml(m.name)}</h3><p class="text-[11px] text-slate-400 truncate">${escapeHtml(m.role || 'สมาชิก')} ${m.code ? '• ' + escapeHtml(m.code) : ''}</p></div>${badge}</div><div><div class="flex items-center justify-between text-[11px] mb-1"><span class="text-slate-400">ส่งแล้ว ${s.done}/${s.total} รายการ</span><span class="font-bold ${s.percent === 100 ? 'text-emerald-400' : 'text-indigo-400'}">${s.percent}%</span></div><div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden"><div class="${s.percent === 100 ? 'bg-emerald-400' : 'bg-gradient-to-r from-indigo-500 to-emerald-400'} h-1.5 rounded-full" style="width: ${s.percent}%"></div></div></div></div>`; }).join(''); lucide.createIcons(); }
-        function renderTaskSummary() { document.getElementById('taskSummaryGrid').innerHTML = state.masterTasks.map(task => { const s = getTaskSummary(task), pct = s.total ? Math.round((s.done / s.total) * 100) : 0; return `<div onclick="openTaskDetailModal('${task.id}')" class="bg-slate-900/80 backdrop-blur rounded-2xl border border-slate-800 hover:border-indigo-500/60 p-4 cursor-pointer flex flex-col gap-3"><div class="flex items-start justify-between gap-2"><div><h3 class="text-sm font-bold text-white">${escapeHtml(task.title)}</h3><p class="text-[11px] text-slate-400">ส่งแล้ว ${s.done}/${s.total} คน • ค้าง ${s.pending}</p></div><span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${s.totalAmount.toLocaleString('th-TH')}</span></div><div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden"><div class="bg-gradient-to-r from-indigo-500 to-emerald-400 h-2 rounded-full" style="width: ${pct}%"></div></div></div>`; }).join(''); }
-        function openTaskDetailModal(taskId) { activeTaskId = taskId; const t = state.masterTasks.find(x => x.id === taskId); if (!t) return; const s = getTaskSummary(t); document.getElementById('taskDetailTitle').textContent = t.title; document.getElementById('taskDetailSubtitle').textContent = `ยอดรวม: ${s.totalAmount.toLocaleString('th-TH')}`; document.getElementById('taskDetailCopyBtn').onclick = () => copySingleTaskSummary(taskId); document.getElementById('taskDetailBody').innerHTML = s.entries.map(e => `<div onclick="closeTaskDetailModal(); openMemberDetailModal('${e.member.id}');" class="flex items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-xl p-3 cursor-pointer"><div class="min-w-0"><div class="text-sm font-semibold text-white truncate">${escapeHtml(e.member.name)}</div><div class="text-xs text-slate-400 truncate">${escapeHtml(e.note || 'ไม่มีหมายเหตุ')}</div></div><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300">${e.status}</span></div>`).join(''); document.getElementById('taskDetailModal').classList.remove('hidden'); }
+        function renderMembers() {
+            const grid = document.getElementById('membersGrid'), empty = document.getElementById('emptyState'), q = document.getElementById('searchInput').value.trim().toLowerCase();
+            const filtered = state.members.filter(m => { const s = getMemberStats(m); if (currentFilter !== 'all' && s.status !== currentFilter) return false; if (!q) return true; return [m.name, m.role, m.code, m.contact, ...s.allTasks.map(t => t.data.note)].join(' ').toLowerCase().includes(q); });
+            if (!filtered.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); lucide.createIcons(); return; }
+            empty.classList.add('hidden');
+            grid.innerHTML = filtered.map(m => {
+                const s = getMemberStats(m);
+                const isCompleted = s.status === 'completed';
+                const cardFx = isCompleted ? 'completed-card hover:brightness-110' : 'bg-slate-900/80 backdrop-blur border-slate-800 hover:border-indigo-500/50';
+                const badge = isCompleted
+                    ? '<span class="completed-badge inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/50 shrink-0"><i data-lucide="sparkles" class="w-3 h-3 text-emerald-300"></i>ส่งครบแล้ว</span>'
+                    : s.status === 'partial'
+                        ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">ส่งบางส่วน</span>'
+                        : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30 shrink-0">ยังไม่ส่ง</span>';
+                const barCls = isCompleted ? 'bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 completed-bar' : 'bg-gradient-to-r from-indigo-500 to-emerald-400';
+                return `<div onclick="openMemberDetailModal('${m.id}')" class="relative rounded-2xl border ${cardFx} p-4 cursor-pointer transition-all hover:-translate-y-0.5 flex flex-col gap-3"><div class="relative z-10 flex items-start justify-between gap-3"><div class="min-w-0"><h3 class="text-sm font-bold text-white truncate">${escapeHtml(m.name)}</h3><p class="text-[11px] text-slate-400 truncate">${escapeHtml(m.role || 'สมาชิก')} ${m.code ? '• ' + escapeHtml(m.code) : ''}</p></div>${badge}</div><div class="relative z-10"><div class="flex items-center justify-between text-[11px] mb-1"><span class="text-slate-400">ส่งแล้ว ${s.done}/${s.total} รายการ</span><span class="font-bold ${isCompleted ? 'text-emerald-300' : 'text-indigo-400'}">${s.percent}%</span></div><div class="w-full bg-slate-800/90 rounded-full h-1.5 overflow-hidden"><div class="${barCls} h-1.5 rounded-full" style="width: ${s.percent}%"></div></div></div></div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+        function renderTaskSummary() {
+            document.getElementById('taskSummaryGrid').innerHTML = state.masterTasks.map(task => {
+                const s = getTaskSummary(task);
+                const pct = s.total ? Math.round((s.done / s.total) * 100) : 0;
+                const theme = getTaskTheme(task);
+                return `<div onclick="openTaskDetailModal('${task.id}')" class="${theme.card} backdrop-blur rounded-2xl hover:brightness-110 p-4 cursor-pointer flex flex-col gap-3 transition-all">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-start gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full ${theme.dot} mt-1.5 shrink-0"></span><div class="min-w-0"><h3 class="text-sm font-bold ${theme.title} truncate">${escapeHtml(task.title)}</h3><p class="text-[11px] text-slate-400">ส่งแล้ว ${s.done}/${s.total} คน • ค้าง ${s.pending}</p></div></div>
+                        <span class="px-2.5 py-1 rounded-xl text-xs font-bold border ${theme.badge} shrink-0">${s.totalAmount.toLocaleString('th-TH')}</span>
+                    </div>
+                    <div class="w-full bg-slate-900/80 rounded-full h-2 overflow-hidden"><div class="${theme.dot} h-2 rounded-full transition-all duration-300" style="width: ${pct}%"></div></div>
+                </div>`;
+            }).join('');
+        }
+        function openTaskDetailModal(taskId) {
+            activeTaskId = taskId;
+            const t = state.masterTasks.find(x => x.id === taskId);
+            if (!t) return;
+            const s = getTaskSummary(t);
+            const theme = getTaskTheme(t);
+            document.getElementById('taskDetailTitle').innerHTML = `<span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${theme.dot}"></span><span class="${theme.title}">${escapeHtml(t.title)}</span></span>`;
+            document.getElementById('taskDetailSubtitle').textContent = `ยอดรวม: ${s.totalAmount.toLocaleString('th-TH')}`;
+            document.getElementById('taskDetailCopyBtn').className = `px-3 py-1.5 rounded-xl text-xs font-semibold border ${theme.badge}`;
+            document.getElementById('taskDetailCopyBtn').onclick = () => copySingleTaskSummary(taskId);
+            document.getElementById('taskDetailBody').innerHTML = s.entries.map(e => `<div onclick="closeTaskDetailModal(); openMemberDetailModal('${e.member.id}');" class="${theme.card} rounded-xl p-3 cursor-pointer hover:brightness-110 flex items-center justify-between gap-3 transition-all"><div class="min-w-0"><div class="text-sm font-semibold text-white truncate">${escapeHtml(e.member.name)}</div><div class="text-xs text-slate-300/80 truncate">${escapeHtml(e.note || 'ไม่มีหมายเหตุ')}</div></div><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${theme.badge} shrink-0">${e.status}</span></div>`).join('');
+            document.getElementById('taskDetailModal').classList.remove('hidden');
+        }
         function closeTaskDetailModal() { document.getElementById('taskDetailModal').classList.add('hidden'); activeTaskId = null; }
         function copySingleTaskSummary(taskId) { const t = state.masterTasks.find(x => x.id === taskId); if (!t) return; const s = getTaskSummary(t); navigator.clipboard.writeText([`📦 สรุปงาน: ${t.title}`, `ยอดรวม: ${s.totalAmount.toLocaleString('th-TH')}`].join('\n')).then(() => showToast('คัดลอกแล้ว')); }
         function copyAllTasksSummary() { navigator.clipboard.writeText([`📊 สรุปยอดรวมทุกงาน: ${state.projectTitle}`, ...state.masterTasks.map(t => `• ${t.title}: ${getTaskSummary(t).totalAmount.toLocaleString('th-TH')}`)].join('\n')).then(() => showToast('คัดลอกแล้ว')); }
         function openMemberDetailModal(memberId) { activeMemberId = memberId; renderMemberDetail(); document.getElementById('memberDetailModal').classList.remove('hidden'); lucide.createIcons(); }
         function closeMemberDetailModal() { document.getElementById('memberDetailModal').classList.add('hidden'); activeMemberId = null; }
-        function renderMemberDetail() { const m = state.members.find(x => x.id === activeMemberId); if (!m) return; const s = getMemberStats(m); const dis = isReadOnlyMode ? 'disabled' : ''; document.getElementById('detailName').textContent = m.name; document.getElementById('detailMeta').textContent = `${m.role || 'สมาชิก'} • ${m.code || '-'} • ${m.contact || '-'}`; document.getElementById('detailProgressText').textContent = `${s.done}/${s.total} รายการ (${s.percent}%)`; document.getElementById('detailProgressBar').style.width = `${s.percent}%`; document.getElementById('detailTaskList').innerHTML = s.allTasks.map(t => `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5"><div class="flex items-center justify-between gap-2"><span class="text-sm font-semibold text-white truncate">${escapeHtml(t.title)}</span><select ${dis} onchange="updateTaskStatus('${t.id}', ${t.isPersonal}, this.value)" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border bg-slate-950 text-slate-200 border-slate-700 disabled:opacity-70"><option value="pending" ${t.data.status === 'pending' ? 'selected' : ''}>ยังไม่ส่ง</option><option value="review" ${t.data.status === 'review' ? 'selected' : ''}>รอตรวจสอบ</option><option value="done" ${t.data.status === 'done' ? 'selected' : ''}>ส่งแล้ว</option></select></div><input ${dis} type="text" value="${escapeHtml(t.data.note)}" onchange="updateTaskNote('${t.id}', ${t.isPersonal}, this.value)" placeholder="หมายเหตุ..." class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 disabled:opacity-70"></div>`).join(''); }
+        function renderMemberDetail() {
+            const m = state.members.find(x => x.id === activeMemberId);
+            if (!m) return;
+            const s = getMemberStats(m);
+            const dis = isReadOnlyMode ? 'disabled' : '';
+            const isCompleted = s.status === 'completed';
+            const badge = document.getElementById('detailStatusBadge');
+            if (isCompleted) {
+                badge.className = 'completed-badge inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/50';
+                badge.innerHTML = '<i data-lucide="sparkles" class="w-3 h-3 text-emerald-300"></i>ส่งครบแล้ว';
+            } else if (s.status === 'partial') {
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30';
+                badge.textContent = 'ส่งบางส่วน';
+            } else {
+                badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30';
+                badge.textContent = 'ยังไม่ส่ง';
+            }
+            document.getElementById('detailName').textContent = m.name;
+            document.getElementById('detailMeta').textContent = `${m.role || 'สมาชิก'} • ${m.code || '-'} • ${m.contact || '-'}`;
+            document.getElementById('detailProgressText').textContent = `${s.done}/${s.total} รายการ (${s.percent}%)`;
+            const bar = document.getElementById('detailProgressBar');
+            bar.className = isCompleted ? 'bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 completed-bar h-2 rounded-full' : 'bg-gradient-to-r from-indigo-500 to-emerald-400 h-2 rounded-full';
+            bar.style.width = `${s.percent}%`;
+            document.getElementById('detailTaskList').innerHTML = s.allTasks.map(t => {
+                const theme = getTaskTheme(t);
+                return `<div class="${theme.card} rounded-2xl p-3.5 space-y-2.5 transition-colors">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full ${theme.dot} shrink-0"></span><span class="text-sm font-semibold ${theme.title} truncate">${escapeHtml(t.title)}</span>${t.isPersonal ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium border ${theme.badge} shrink-0">เฉพาะบุคคล</span>` : ''}</div>
+                        <select ${dis} onchange="updateTaskStatus('${t.id}', ${t.isPersonal}, this.value)" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border bg-slate-950/90 text-slate-100 border-slate-700 disabled:opacity-70">
+                            <option value="pending" ${t.data.status === 'pending' ? 'selected' : ''}>ยังไม่ส่ง</option>
+                            <option value="review" ${t.data.status === 'review' ? 'selected' : ''}>รอตรวจสอบ</option>
+                            <option value="done" ${t.data.status === 'done' ? 'selected' : ''}>ส่งแล้ว</option>
+                        </select>
+                    </div>
+                    <input ${dis} type="text" value="${escapeHtml(t.data.note)}" onchange="updateTaskNote('${t.id}', ${t.isPersonal}, this.value)" placeholder="หมายเหตุ..." class="w-full px-3 py-1.5 rounded-xl bg-slate-950/85 border border-slate-800 ${theme.input} focus:outline-none text-xs text-slate-200 disabled:opacity-70">
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
         async function updateTaskStatus(taskId, isPersonal, status) { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); if (isPersonal) { const t = m.personalTasks.find(x => x.id === taskId); if (t) { t.status = status; t.updatedAt = now; } } else { if (!m.tasks) m.tasks = {}; m.tasks[taskId] = { ...(m.tasks[taskId] || { note: '' }), status, updatedAt: now }; } await saveState(); renderMemberDetail(); renderAll(); }
         async function updateTaskNote(taskId, isPersonal, note) { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); if (isPersonal) { const t = m.personalTasks.find(x => x.id === taskId); if (t) { t.note = note; t.updatedAt = now; } } else { if (!m.tasks) m.tasks = {}; m.tasks[taskId] = { ...(m.tasks[taskId] || { status: 'pending' }), note, updatedAt: now }; } await saveState(); renderMemberDetail(); renderAll(); }
         async function markAllTasksDoneForMember() { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; if (!m.tasks) m.tasks = {}; const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); state.masterTasks.forEach(t => { m.tasks[t.id] = { ...(m.tasks[t.id] || { note: '' }), status: 'done', updatedAt: now }; }); await saveState(); renderMemberDetail(); renderAll(); }
@@ -832,7 +989,7 @@
         async function addTaskFromMemberDetail(e) { e.preventDefault(); if (isReadOnlyMode) return; const inp = document.getElementById('newPersonalTaskInput'), scope = document.getElementById('newPersonalTaskScope').value, title = inp.value.trim(); if (!title) return; if (scope === 'global') state.masterTasks.push({ id: 't_' + Date.now(), title }); else { const m = state.members.find(x => x.id === activeMemberId); if (!m) return; if (!m.personalTasks) m.personalTasks = []; m.personalTasks.push({ id: 'p_' + Date.now(), title, status: 'pending', note: '', updatedAt: '' }); } inp.value = ''; await saveState(); renderMemberDetail(); renderAll(); }
         function openMasterChecklistModal() { if (isReadOnlyMode) return; renderMasterTasksList(); document.getElementById('masterChecklistModal').classList.remove('hidden'); }
         function closeMasterChecklistModal() { document.getElementById('masterChecklistModal').classList.add('hidden'); }
-        function renderMasterTasksList() { document.getElementById('masterTasksList').innerHTML = state.masterTasks.map((t, i) => `<div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-xl p-2.5"><span class="w-6 text-center text-xs font-bold text-slate-500">${i + 1}</span><input type="text" value="${escapeHtml(t.title)}" onchange="editMasterTask('${t.id}', this.value)" class="flex-1 bg-transparent text-sm text-white"><button onclick="deleteMasterTask('${t.id}')" class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`).join(''); lucide.createIcons(); }
+        function renderMasterTasksList() { document.getElementById('masterTasksList').innerHTML = state.masterTasks.map((t, i) => { const theme = getTaskTheme(t); return `<div class="flex items-center gap-2 ${theme.card} rounded-xl p-2.5"><span class="w-2.5 h-2.5 rounded-full ${theme.dot} shrink-0"></span><span class="w-5 text-center text-xs font-bold text-slate-400">${i + 1}</span><input type="text" value="${escapeHtml(t.title)}" onchange="editMasterTask('${t.id}', this.value)" class="flex-1 bg-transparent text-sm font-medium ${theme.title} focus:outline-none"><button onclick="deleteMasterTask('${t.id}')" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`; }).join(''); lucide.createIcons(); }
         async function addMasterTask(e) { e.preventDefault(); if (isReadOnlyMode) return; const inp = document.getElementById('newMasterTaskInput'); if (!inp.value.trim()) return; state.masterTasks.push({ id: 't_' + Date.now(), title: inp.value.trim() }); inp.value = ''; await saveState(); renderMasterTasksList(); renderAll(); }
         async function editMasterTask(id, title) { if (isReadOnlyMode) return; const t = state.masterTasks.find(x => x.id === id); if (t && title.trim()) { t.title = title.trim(); await saveState(); renderAll(); } }
         async function deleteMasterTask(id) { if (isReadOnlyMode) return; state.masterTasks = state.masterTasks.filter(x => x.id !== id); await saveState(); renderMasterTasksList(); renderAll(); }
@@ -846,7 +1003,7 @@
         async function saveProjectTitle(e) { e.preventDefault(); if (isReadOnlyMode) return; const v = document.getElementById('projectTitleInput').value.trim(), urlVal = document.getElementById('gangLogoUrlInput').value.trim(), dataVal = document.getElementById('gangLogoDataInput').value.trim(), logo = isSafeImageSrc(urlVal) ? urlVal : (isSafeImageSrc(dataVal) ? dataVal : ''); if (v) { state.projectTitle = v; state.gangLogo = logo; await saveState(); renderAll(); showToast('บันทึกชื่อแก๊งและโลโก้แล้ว'); } closeEditProjectModal(); }
         function toggleExportMenu() { document.getElementById('exportMenu').classList.toggle('hidden'); }
         function copyPendingSummary() { navigator.clipboard.writeText([`📢 สรุปงานค้างส่ง: ${state.projectTitle}`, ...state.members.map(m => ({ m, s: getMemberStats(m) })).filter(x => x.s.missing.length).map(({ m, s }) => `• ${m.name} (ขาด ${s.missing.length})`)].join('\n')).then(() => showToast('คัดลอกแล้ว')); }
-        function exportCSV() { const rows = state.members.map(m => { const s = getMemberStats(m); return [m.name, m.role, m.code, s.status].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','); }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'gang-tracker-v7.5.csv'; a.click(); }
+        function exportCSV() { const rows = state.members.map(m => { const s = getMemberStats(m); return [m.name, m.role, m.code, s.status].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','); }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'gang-tracker-v7.7.csv'; a.click(); }
         function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'snapshot.json'; a.click(); }
         function closeImportModeModal() { pendingImportSnapshot = null; document.getElementById('importModeModal').classList.add('hidden'); }
         async function applyPendingImport(mode) { if (isReadOnlyMode || !pendingImportSnapshot) return; const inc = pendingImportSnapshot; if (mode === 'replace') state = inc; else state = deduplicateWeaponMedia({ ...inc, projectTitle: inc.projectTitle || state.projectTitle, gangLogo: inc.gangLogo || state.gangLogo || '', masterTasks: mergeById(inc.masterTasks, state.masterTasks), members: mergeById(inc.members, state.members), stashCategories: mergeById(inc.stashCategories, state.stashCategories), stash: mergeById(inc.stash, state.stash), weaponMedia: mergeById(inc.weaponMedia, state.weaponMedia), weapons: mergeById(inc.weapons, state.weapons) }); currentWeaponModel = 'all'; await saveState(); closeImportModeModal(); renderAll(); showToast('นำเข้าข้อมูลเรียบร้อย'); }

@@ -25,19 +25,19 @@
       "color": "bg-gradient-to-br from-indigo-500 to-blue-600",
       "tasks": {
         "t_money": {
-          "status": "pending",
+          "status": "done",
           "note": "5,000",
-          "updatedAt": ""
+          "updatedAt": "30/12/69 17:38"
         },
         "t_mine": {
-          "status": "pending",
+          "status": "done",
           "note": "เหล็ก 100 / ทองแดง 50",
-          "updatedAt": ""
+          "updatedAt": "30/12/69 17:38"
         },
         "t_wood": {
-          "status": "pending",
+          "status": "done",
           "note": "ไม้แปรรูป 80 ชิ้น",
-          "updatedAt": ""
+          "updatedAt": "30/12/69 17:39"
         },
         "t_food": {
           "status": "pending",
@@ -68,7 +68,7 @@
         "t_money": {
           "status": "pending",
           "note": "5000",
-          "updatedAt": ""
+          "updatedAt": "30/12/69 17:05"
         },
         "t_mine": {
           "note": "",
@@ -116,7 +116,13 @@
       "code": "",
       "contact": "",
       "colorIdx": 3,
-      "tasks": {},
+      "tasks": {
+        "t_money": {
+          "status": "pending",
+          "note": "2000",
+          "updatedAt": "30/12/69 17:05"
+        }
+      },
       "personalTasks": []
     },
     {
@@ -156,7 +162,13 @@
       "code": "",
       "contact": "",
       "colorIdx": 1,
-      "tasks": {},
+      "tasks": {
+        "t_money": {
+          "status": "pending",
+          "note": "1000",
+          "updatedAt": "30/12/69 17:05"
+        }
+      },
       "personalTasks": []
     },
     {
@@ -186,7 +198,13 @@
       "code": "",
       "contact": "",
       "colorIdx": 4,
-      "tasks": {},
+      "tasks": {
+        "t_mine": {
+          "note": "",
+          "status": "pending",
+          "updatedAt": "30/12/69 17:04"
+        }
+      },
       "personalTasks": []
     },
     {
@@ -287,12 +305,12 @@
       "id": "s1",
       "name": "เงินสดกองกลาง",
       "category": "money",
-      "qty": 15000,
+      "qty": 0,
       "unit": "$",
       "target": 100000,
       "taskId": "t_money",
       "note": "",
-      "updatedAt": "30/12/69 12:12"
+      "updatedAt": "30/12/69 17:06"
     },
     {
       "id": "s4",
