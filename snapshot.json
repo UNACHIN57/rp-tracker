@@ -337,6 +337,28 @@
       "taskId": "",
       "note": "",
       "updatedAt": "30/12/69 15:49"
+    },
+    {
+      "id": "s_1798622167945",
+      "name": "เทส 222",
+      "category": "money",
+      "unit": "ชิ้น",
+      "qty": 0,
+      "target": 0,
+      "taskId": "",
+      "note": "",
+      "updatedAt": "30/12/69 16:16"
+    },
+    {
+      "id": "s_1798622173649",
+      "name": "เทส 3",
+      "category": "money",
+      "unit": "ชิ้น",
+      "qty": 0,
+      "target": 0,
+      "taskId": "",
+      "note": "",
+      "updatedAt": "30/12/69 16:16"
     }
   ],
   "weaponMedia": [
