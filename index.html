@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ติดตามงาน Framingo (RP Tracker v7.5)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Sarabun', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background-color: #090d16;
+            color: #e2e8f0;
+            background-image:
+                radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.12), transparent 40%),
+                radial-gradient(circle at 85% 10%, rgba(244, 63, 94, 0.08), transparent 35%);
+            background-attachment: fixed;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        .fade-in { animation: fadeIn 0.22s ease-out forwards; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .toast-enter { animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(16px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        /* Read-Only Mode styling */
+        body.readonly-mode [contenteditable="true"] { pointer-events: none; }
+        body.readonly-mode .edit-only { display: none !important; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- Read-Only Banner (shown automatically when ?view=readonly) -->
+    <div id="readOnlyBanner" class="hidden bg-indigo-600/20 border-b border-indigo-500/40 text-indigo-200 text-xs sm:text-sm py-2 px-4 text-center backdrop-blur-md">
+        <span class="inline-flex items-center gap-2 font-medium">
+            <i data-lucide="eye" class="w-4 h-4 text-indigo-400"></i>
+            โหมดดูอย่างเดียว (Read-Only) — ข้อมูลถูกโหลดแบบไม่แก้ไขทับฐานข้อมูลหลัก
+        </span>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900/80 backdrop-blur-xl border-b border-slate-800/80 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button onclick="openEditProjectModal()" title="คลิกเพื่อเปลี่ยนโลโก้หรือชื่อแก๊ง" class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-rose-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/20 shrink-0 overflow-hidden border border-white/10 hover:ring-2 hover:ring-indigo-400/60 transition-all">
+                    <img id="gangLogoHeaderImg" src="" alt="โลโก้แก๊ง" class="hidden w-full h-full object-cover">
+                    <i id="gangLogoHeaderIcon" data-lucide="shield-check" class="w-5 h-5"></i>
+                </button>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 id="projectTitleDisplay" onclick="openEditProjectModal()" title="คลิกเพื่อแก้ไขชื่อกลุ่ม/แก๊ง" class="text-sm sm:text-lg font-bold text-white truncate cursor-pointer hover:text-indigo-300 transition-colors">
+                            เทพรักษา
+                        </h1>
+                        <button onclick="openEditProjectModal()" class="edit-only text-slate-400 hover:text-indigo-400 p-1 rounded-lg hover:bg-slate-800 transition-colors shrink-0" title="แก้ไขชื่อกลุ่ม/แก๊งและโลโก้">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-400 truncate">Framingo</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="flex items-center bg-slate-950/80 p-1 rounded-xl border border-slate-800 overflow-x-auto">
+                    <button onclick="switchView('members')" id="viewTabMembers" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white transition-colors whitespace-nowrap">รายบุคคล</button>
+                    <button onclick="switchView('tasks')" id="viewTabTasks" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-colors whitespace-nowrap">สรุปตามงาน</button>
+                    <button onclick="switchView('stash')" id="viewTabStash" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-colors whitespace-nowrap">คลังของกลาง</button>
+                    <button onclick="switchView('weapons')" id="viewTabWeapons" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-colors whitespace-nowrap">ห้องทะเบียนปืน</button>
+                </div>
+
+                <button onclick="openMasterChecklistModal()" class="edit-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 transition-colors">
+                    <i data-lucide="list-checks" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline" id="masterBtnLabel">จัดการงานหลัก (6 รายการ)</span>
+                </button>
+
+                <div class="relative">
+                    <button onclick="toggleExportMenu()" id="exportBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700/80 transition-colors">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">ส่งออก / แจ้งเตือน</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <div id="exportMenu" class="hidden absolute right-0 mt-2 w-64 bg-slate-900 rounded-2xl shadow-2xl border border-slate-700/80 py-2 z-40">
+                        <button onclick="copyPendingSummary(); toggleExportMenu();" class="w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5">
+                            <i data-lucide="message-square-text" class="w-4 h-4 text-emerald-400"></i>คัดลอกสรุปแจ้งเตือน (Discord/LINE)
+                        </button>
+                        <button onclick="copyStashSummary(); toggleExportMenu();" class="w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5">
+                            <i data-lucide="package" class="w-4 h-4 text-amber-400"></i>คัดลอกสรุปคลังของกลาง
+                        </button>
+                        <button onclick="copyWeaponsSummary(); toggleExportMenu();" class="w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5">
+                            <i data-lucide="crosshair" class="w-4 h-4 text-rose-400"></i>คัดลอกสรุปทะเบียนปืน
+                        </button>
+                        <button onclick="exportCSV(); toggleExportMenu();" class="w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-sky-400"></i>ดาวน์โหลด CSV (รวมคลัง+ปืน)
+                        </button>
+                        <button onclick="exportJSON(); toggleExportMenu();" class="w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5">
+                            <i data-lucide="file-json" class="w-4 h-4 text-amber-400"></i>สำรองข้อมูล (JSON)
+                        </button>
+                        <button onclick="document.getElementById('importJsonInput').click(); toggleExportMenu();" class="edit-only w-full px-4 py-2.5 text-left text-sm text-slate-200 hover:bg-indigo-500/15 hover:text-indigo-300 flex items-center gap-2.5">
+                            <i data-lucide="upload" class="w-4 h-4 text-indigo-400"></i>นำเข้าไฟล์สำรอง (JSON)
+                        </button>
+                        <input type="file" id="importJsonInput" accept="application/json,.json" onchange="importJSONFile(event)" class="hidden">
+                        <div class="edit-only border-t border-slate-800 my-1"></div>
+                        <button onclick="confirmResetData(); toggleExportMenu();" class="edit-only w-full px-4 py-2.5 text-left text-sm text-rose-400 hover:bg-rose-500/10 flex items-center gap-2.5">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>รีเซ็ตเป็นข้อมูลตัวอย่าง
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        <!-- KPI Summary Cards -->
+        <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+            <div class="bg-slate-900/80 backdrop-blur border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-slate-400">สมาชิกทั้งหมด</span><div class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center"><i data-lucide="users" class="w-3.5 h-3.5"></i></div></div>
+                <div class="flex items-baseline gap-1.5"><span id="kpiTotalMembers" class="text-2xl font-bold text-white">0</span><span class="text-xs text-slate-400">คน</span></div>
+            </div>
+            <div class="bg-slate-900/80 backdrop-blur border border-emerald-500/30 rounded-2xl p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-emerald-400">ส่งครบแล้ว</span><div class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i></div></div>
+                <div class="flex items-baseline gap-1.5"><span id="kpiCompleted" class="text-2xl font-bold text-emerald-400">0</span><span class="text-xs text-emerald-400/70">คน</span></div>
+            </div>
+            <div class="bg-slate-900/80 backdrop-blur border border-amber-500/30 rounded-2xl p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-amber-400">ส่งบางส่วน</span><div class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center"><i data-lucide="clock" class="w-3.5 h-3.5"></i></div></div>
+                <div class="flex items-baseline gap-1.5"><span id="kpiPartial" class="text-2xl font-bold text-amber-400">0</span><span class="text-xs text-amber-400/70">คน</span></div>
+            </div>
+            <div class="bg-slate-900/80 backdrop-blur border border-rose-500/30 rounded-2xl p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-rose-400">ยังไม่ส่ง</span><div class="w-7 h-7 rounded-lg bg-rose-500/15 text-rose-400 flex items-center justify-center"><i data-lucide="alert-circle" class="w-3.5 h-3.5"></i></div></div>
+                <div class="flex items-baseline gap-1.5"><span id="kpiPending" class="text-2xl font-bold text-rose-400">0</span><span class="text-xs text-rose-400/70">คน</span></div>
+            </div>
+            <button type="button" onclick="openMoneyStashView()" title="คลิกเพื่อดูรายละเอียดเงินในคลังของกลาง" class="text-left bg-slate-900/80 backdrop-blur border border-amber-500/40 hover:border-amber-400/80 rounded-2xl p-4 flex flex-col justify-between transition-colors">
+                <div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-amber-300">เงินกองกลาง</span><div class="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-300 flex items-center justify-center"><i data-lucide="wallet" class="w-3.5 h-3.5"></i></div></div>
+                <div class="flex items-baseline gap-1 flex-wrap"><span id="kpiVaultMoney" class="text-xl font-bold text-amber-300 truncate">0</span><span id="kpiVaultMoneyUnit" class="text-xs text-amber-300/80">$</span></div>
+                <p id="kpiVaultMoneySource" class="text-[10px] text-slate-400 truncate mt-1">คลังของกลาง</p>
+            </button>
+            <div class="bg-slate-900/80 backdrop-blur border border-indigo-500/30 rounded-2xl p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-2"><span class="text-xs font-medium text-indigo-300">ความคืบหน้ารวม</span><span id="kpiProgressText" class="text-lg font-bold text-indigo-400">0%</span></div>
+                <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden mb-1.5"><div id="kpiProgressBar" class="bg-gradient-to-r from-indigo-500 to-emerald-400 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div></div>
+                <p id="kpiTaskCountDetail" class="text-[11px] text-slate-400">ส่งแล้ว 0 / 0 รายการ</p>
+            </div>
+        </section>
+
+        <!-- Member Toolbar -->
+        <section id="memberToolbarSection" class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between bg-slate-900/80 backdrop-blur p-3.5 rounded-2xl border border-slate-800">
+            <div class="flex flex-col sm:flex-row gap-3 flex-1">
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="searchInput" oninput="renderMembers()" placeholder="ค้นหาชื่อ, ฉายา, ยศ หรือเลขปืน..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-950/70 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500">
+                </div>
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                    <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-indigo-600 text-white">ทั้งหมด</button>
+                    <button onclick="setFilter('completed')" data-filter="completed" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">ส่งครบ</button>
+                    <button onclick="setFilter('partial')" data-filter="partial" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">ส่งบางส่วน</button>
+                    <button onclick="setFilter('pending')" data-filter="pending" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">ยังไม่ส่ง</button>
+                </div>
+            </div>
+            <button onclick="openAddMemberModal()" class="edit-only inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-lg shadow-indigo-500/20 shrink-0">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>+ เพิ่มสมาชิก
+            </button>
+        </section>
+
+        <!-- Task Summary View -->
+        <section id="taskSummarySection" class="hidden space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/80 backdrop-blur p-4 rounded-2xl border border-slate-800">
+                <div>
+                    <h2 class="text-base font-bold text-white">สรุปยอดของกองกลางแยกตามงาน</h2>
+                    <p class="text-xs text-slate-400">ดึงตัวเลขจากหมายเหตุของสมาชิกทุกคนมาคำนวณอัตโนมัติ (รองรับ 50,000 / 50k / 1.5m)</p>
+                </div>
+                <button onclick="copyAllTasksSummary()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 shrink-0">
+                    <i data-lucide="copy" class="w-4 h-4"></i>คัดลอกยอดรวมทุกงาน
+                </button>
+            </div>
+            <div id="taskSummaryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- Stash / Vault Section -->
+        <section id="stashSection" class="hidden space-y-4">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-slate-900/80 backdrop-blur border border-amber-500/30 rounded-2xl p-4"><span class="text-xs font-medium text-amber-300">รายการของกลางทั้งหมด</span><div class="mt-1 flex items-baseline gap-1.5"><span id="stashKpiTotal" class="text-2xl font-bold text-white">0</span><span class="text-xs text-slate-400">รายการ</span></div></div>
+                <div class="bg-slate-900/80 backdrop-blur border border-emerald-500/30 rounded-2xl p-4"><span class="text-xs font-medium text-emerald-400">สต็อกพอใช้ / ถึงเป้า</span><div class="mt-1 flex items-baseline gap-1.5"><span id="stashKpiOk" class="text-2xl font-bold text-emerald-400">0</span><span class="text-xs text-slate-400">รายการ</span></div></div>
+                <div class="bg-slate-900/80 backdrop-blur border border-amber-500/30 rounded-2xl p-4"><span class="text-xs font-medium text-amber-400">ใกล้หมด (ต่ำกว่าเป้า)</span><div class="mt-1 flex items-baseline gap-1.5"><span id="stashKpiLow" class="text-2xl font-bold text-amber-400">0</span><span class="text-xs text-slate-400">รายการ</span></div></div>
+                <div class="bg-slate-900/80 backdrop-blur border border-rose-500/30 rounded-2xl p-4"><span class="text-xs font-medium text-rose-400">ขาดแคลน / 0</span><div class="mt-1 flex items-baseline gap-1.5"><span id="stashKpiEmpty" class="text-2xl font-bold text-rose-400">0</span><span class="text-xs text-slate-400">รายการ</span></div></div>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between bg-slate-900/80 backdrop-blur p-3.5 rounded-2xl border border-slate-800">
+                <div class="flex flex-col sm:flex-row gap-2.5 flex-1">
+                    <div class="relative flex-1 max-w-md">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="stashSearchInput" oninput="renderStash()" placeholder="ค้นหาชื่อของกลาง, หมายเหตุ หรือผู้ดูแล..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-950/70 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <select id="stashCategoryFilter" onchange="renderStash()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-amber-500"></select>
+                        <button type="button" onclick="openStashCategoryModal(false)" class="edit-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-amber-300 border border-slate-700 hover:bg-slate-700 shrink-0">
+                            <i data-lucide="tags" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">จัดการหมวดหมู่</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <button onclick="syncStashFromMembers()" class="edit-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700"><i data-lucide="refresh-cw" class="w-4 h-4 text-indigo-400"></i>ดึงยอดจากงานสมาชิก</button>
+                    <button onclick="copyStashSummary()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25"><i data-lucide="copy" class="w-4 h-4"></i>คัดลอกสรุปคลัง</button>
+                    <button onclick="openAddStashModal()" class="edit-only inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400"><i data-lucide="package-plus" class="w-4 h-4"></i>+ เพิ่มของกลาง</button>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/80 backdrop-blur border border-slate-800 rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase text-slate-400">
+                                <th class="py-3 px-4">รายการของกลาง</th>
+                                <th class="py-3 px-4">หมวดหมู่</th>
+                                <th class="py-3 px-4">คงเหลือ / เป้า</th>
+                                <th class="py-3 px-4">สถานะ</th>
+                                <th class="py-3 px-4">หมายเหตุ / ผู้ดูแล</th>
+                                <th class="edit-only py-3 px-4 text-right">ปรับยอด / จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stashTableBody" class="divide-y divide-slate-800/70 text-sm"></tbody>
+                    </table>
+                </div>
+                <div id="stashEmptyState" class="hidden p-10 text-center text-slate-400 text-sm">ไม่พบรายการของกลางที่ตรงกับตัวกรอง</div>
+            </div>
+        </section>
+
+        <!-- Weapon Registry View -->
+        <section id="weaponRegistrySection" class="hidden space-y-4">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-slate-900/80 backdrop-blur border border-rose-500/30 rounded-2xl p-4"><span class="text-xs font-medium text-rose-300">ปืนทั้งหมดในกลุ่ม</span><div class="mt-1 flex items-baseline gap-1.5"><span id="weaponKpiTotal" class="text-2xl font-bold text-white">0</span><span class="text-xs text-slate-400">กระบอก</span></div></div>
+                <div class="bg-slate-900/80 backdrop-blur border border-emerald-500/30 rounded-2xl p-4"><span class="text-xs font-medium text-emerald-400">อยู่ในคลัง / พร้อมใช้</span><div class="mt-1 flex items-baseline gap-1.5"><span id="weaponKpiVault" class="text-2xl font-bold text-emerald-400">0</span><span class="text-xs text-slate-400">กระบอก</span></div></div>
+                <div class="bg-slate-900/80 backdrop-blur border border-amber-500/30 rounded-2xl p-4"><span class="text-xs font-medium text-amber-400">เบิกใช้งานอยู่</span><div class="mt-1 flex items-baseline gap-1.5"><span id="weaponKpiIssued" class="text-2xl font-bold text-amber-400">0</span><span class="text-xs text-slate-400">กระบอก</span></div></div>
+                <div class="bg-slate-900/80 backdrop-blur border border-slate-700 rounded-2xl p-4"><span class="text-xs font-medium text-slate-400">สูญหาย / รอตรวจสอบ</span><div class="mt-1 flex items-baseline gap-1.5"><span id="weaponKpiAlert" class="text-2xl font-bold text-rose-400">0</span><span class="text-xs text-slate-400">กระบอก</span></div></div>
+            </div>
+
+            <!-- Two-row Toolbar for Weapon Registry -->
+            <div class="flex flex-col gap-3 bg-slate-900/80 backdrop-blur p-3.5 rounded-2xl border border-slate-800">
+                <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+                    <div class="relative flex-1 min-w-[240px]">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="weaponSearchInput" oninput="renderWeaponRegistry()" placeholder="ค้นหาเลขทะเบียน, รุ่นปืน หรือผู้ถือครอง..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-950/70 border border-slate-700/80 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-rose-500">
+                    </div>
+                    <select id="weaponModelFilter" onchange="selectWeaponModel(this.value)" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-200 shrink-0"><option value="all">ชนิด/รุ่นทั้งหมด</option></select>
+                    <select id="weaponStatusFilter" onchange="renderWeaponRegistry()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm text-slate-200 shrink-0"><option value="all">สถานะทั้งหมด</option><option value="vault">อยู่ในคลัง</option><option value="issued">เบิกใช้งาน</option><option value="review">รอตรวจสอบ</option><option value="lost">สูญหาย</option></select>
+                </div>
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-800/70">
+                    <button onclick="openSharedMediaModal()" class="edit-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25"><i data-lucide="images" class="w-4 h-4"></i>คลังรูปใช้ร่วมกัน (<span id="sharedMediaCountLabel">0</span>)</button>
+                    <button onclick="importWeaponsFromMembers()" class="edit-only inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700"><i data-lucide="download-cloud" class="w-4 h-4 text-indigo-400"></i>ซิงค์จากงานสมาชิก</button>
+                    <button onclick="copyWeaponsSummary()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25"><i data-lucide="copy" class="w-4 h-4"></i>คัดลอกสรุปปืน</button>
+                    <button onclick="openAddWeaponModal()" class="edit-only inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-rose-600 text-white hover:bg-rose-500 shadow-lg shadow-rose-500/20"><i data-lucide="plus-circle" class="w-4 h-4"></i>+ ลงทะเบียนปืน</button>
+                </div>
+            </div>
+
+            <div id="weaponModelBreakdown" class="flex flex-wrap gap-2"></div>
+            <div class="bg-slate-900/80 backdrop-blur border border-slate-800 rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead><tr class="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase text-slate-400"><th class="py-3 px-4 w-12 text-center">#</th><th class="py-3 px-4">รูป</th><th class="py-3 px-4">เลขทะเบียน</th><th class="py-3 px-4">รุ่น / ชนิดปืน</th><th class="py-3 px-4">ผู้ถือครอง</th><th class="py-3 px-4">สถานะ</th><th class="py-3 px-4">หมายเหตุ</th><th class="edit-only py-3 px-4 text-right">จัดการ</th></tr></thead>
+                        <tbody id="weaponTableBody" class="divide-y divide-slate-800/70 text-sm"></tbody>
+                    </table>
+                </div>
+                <div id="weaponEmptyState" class="hidden p-10 text-center text-slate-400 text-sm">ไม่พบรายการปืนที่ตรงกับตัวกรอง</div>
+            </div>
+        </section>
+
+        <!-- Members Grid -->
+        <section id="membersSection">
+            <div id="membersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            <div id="emptyState" class="hidden bg-slate-900/60 rounded-2xl border border-dashed border-slate-700 p-12 text-center">
+                <div class="w-14 h-14 rounded-2xl bg-slate-800 text-slate-500 flex items-center justify-center mx-auto mb-3"><i data-lucide="users-round" class="w-7 h-7"></i></div>
+                <h3 class="text-base font-semibold text-slate-200 mb-1">ไม่พบรายชื่อสมาชิก</h3>
+                <p class="text-sm text-slate-400 mb-4">ลองเปลี่ยนคำค้นหา ตัวกรองสถานะ หรือเพิ่มสมาชิกใหม่</p>
+                <button onclick="setFilter('all'); document.getElementById('searchInput').value=''; renderMembers();" class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25">แสดงสมาชิกทั้งหมด</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="py-4 text-center text-xs text-slate-500 border-t border-slate-800/70 bg-slate-950/50">
+        บันทึกข้อมูลอัตโนมัติใน IndexedDB (v7.5 + รองรับ ?view=readonly&amp;feed= / ?fb=) &bull; พื้นที่กว้างกว่า LocalStorage มาก
+    </footer>
+
+    <!-- ================= MODALS ================= -->
+    <div id="sharedMediaModal" class="hidden fixed inset-0 z-[72] overflow-y-auto">
+        <div class="fixed inset-0 bg-black/75 backdrop-blur-sm" onclick="closeSharedMediaModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-2xl bg-slate-900 rounded-3xl shadow-2xl border border-slate-700/80 overflow-hidden fade-in flex flex-col max-h-[88vh]">
+                <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+                    <div><h2 class="text-base font-bold text-white">คลังรูปปืนใช้ร่วมกัน (Shared Media)</h2><p class="text-xs text-slate-400">อัปโหลดครั้งเดียว แล้วใช้ซ้ำกับปืนหลายกระบอกหรือทั้งรุ่นได้</p></div>
+                    <button onclick="closeSharedMediaModal()" class="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div class="p-5 border-b border-slate-800 bg-slate-900 space-y-3">
+                    <form onsubmit="addSharedMedia(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <input type="text" id="sharedMediaNameInput" placeholder="ชื่อรูป เช่น Schofield หลัก" required class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                        <input type="text" id="sharedMediaModelInput" placeholder="ผูกกับรุ่น (ไม่บังคับ)" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                        <label class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer"><i data-lucide="upload" class="w-4 h-4"></i>อัปโหลดรูปเข้าคลัง<input type="file" id="sharedMediaFileInput" accept="image/*" onchange="handleSharedMediaFile(event)" class="hidden"></label>
+                    </form>
+                    <div id="sharedMediaUploadPreviewWrap" class="hidden flex items-center justify-between gap-3 bg-slate-950/80 border border-slate-800 rounded-xl p-2.5">
+                        <div class="flex items-center gap-3"><img id="sharedMediaUploadPreview" src="" alt="Preview" class="w-16 h-11 rounded-lg object-cover border border-slate-700"><span class="text-xs text-slate-300">พร้อมบันทึกลงคลังรูปใช้ร่วมกัน</span></div>
+                        <button type="button" onclick="savePendingSharedMedia()" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500 text-slate-950 hover:bg-emerald-400">บันทึกรูปนี้</button>
+                    </div>
+                </div>
+                <div id="sharedMediaGrid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1 bg-slate-950/40"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="importModeModal" class="hidden fixed inset-0 z-[75] overflow-y-auto">
+        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeImportModeModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-md bg-slate-900 rounded-3xl shadow-2xl border border-slate-700/80 p-6 fade-in space-y-4">
+                <div><h3 class="text-base font-bold text-white">เลือกวิธีนำเข้าไฟล์สำรอง (JSON)</h3><p id="importModeSummary" class="text-xs text-slate-400 mt-1"></p></div>
+                <div class="space-y-2.5">
+                    <button type="button" onclick="applyPendingImport('merge')" class="w-full px-4 py-3 rounded-2xl text-left bg-indigo-500/15 border border-indigo-500/40 hover:bg-indigo-500/25"><div class="text-sm font-semibold text-indigo-200">รวมกับข้อมูลปัจจุบัน (Merge)</div><div class="text-xs text-slate-400">เก็บข้อมูลเดิมไว้ แล้วเพิ่ม/อัปเดตเฉพาะรายการที่ต่างกัน</div></button>
+                    <button type="button" onclick="applyPendingImport('replace')" class="w-full px-4 py-3 rounded-2xl text-left bg-rose-500/15 border border-rose-500/40 hover:bg-rose-500/25"><div class="text-sm font-semibold text-rose-200">ทับข้อมูลทั้งหมด (Replace)</div><div class="text-xs text-slate-400">ใช้ข้อมูลจากไฟล์สำรองแทนที่ทั้งหมด</div></button>
+                </div>
+                <div class="flex justify-end"><button type="button" onclick="closeImportModeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800">ยกเลิก</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="stashCategoryModal" class="hidden fixed inset-0 z-[65] overflow-y-auto">
+        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeStashCategoryModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-lg bg-slate-900 rounded-3xl shadow-2xl border border-slate-700/80 overflow-hidden fade-in flex flex-col max-h-[85vh]">
+                <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60"><div><h2 class="text-base font-bold text-white">จัดการหมวดหมู่คลังของกลาง</h2><p class="text-xs text-slate-400">เพิ่ม แก้ไขชื่อ หรือลบหมวดหมู่ได้อิสระ</p></div><button onclick="closeStashCategoryModal()" class="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+                <div class="px-6 py-4 border-b border-slate-800 bg-slate-900"><form onsubmit="addStashCategory(event)" class="flex gap-2"><input type="text" id="newStashCategoryInput" placeholder="ชื่อหมวดหมู่ใหม่..." required class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"><button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 shrink-0">+ เพิ่ม</button></form></div>
+                <div id="stashCategoryList" class="p-6 overflow-y-auto space-y-2.5 flex-1 bg-slate-950/40"></div>
+                <div class="px-6 py-3.5 border-t border-slate-800 bg-slate-900 flex justify-end"><button type="button" onclick="closeStashCategoryModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700">เสร็จสิ้น</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="stashFormModal" class="hidden fixed inset-0 z-[60] overflow-y-auto">
+        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeStashFormModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-md bg-slate-900 rounded-3xl shadow-2xl border border-slate-700/80 overflow-hidden fade-in">
+                <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between"><h2 id="stashFormTitle" class="text-base font-bold text-white">เพิ่มของกลางเข้าคลัง</h2><button onclick="closeStashFormModal()" class="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+                <form onsubmit="saveStashForm(event)" class="p-6 space-y-4">
+                    <input type="hidden" id="editStashId">
+                    <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">ชื่อรายการ *</label><input type="text" id="stashNameInput" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><div class="flex items-center justify-between gap-1 mb-1.5"><label class="block text-xs font-semibold text-slate-300">หมวดหมู่</label><button type="button" onclick="openStashCategoryModal(true)" class="text-[11px] text-amber-400 hover:text-amber-300">แก้ไขรายการ</button></div><select id="stashCategoryInput" onchange="toggleCustomStashCategoryInput()" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></select></div>
+                        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">หน่วย</label><input type="text" id="stashUnitInput" value="ชิ้น" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
+                    </div>
+                    <div id="customStashCategoryWrap" class="hidden"><label class="block text-xs font-semibold text-amber-300 mb-1.5">ระบุชื่อหมวดหมู่ใหม่ *</label><input type="text" id="stashCustomCategoryInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-amber-500/60 text-sm text-white"></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">ยอดคงเหลือ</label><input type="number" id="stashQtyInput" min="0" step="any" value="0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
+                        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">เป้าขั้นต่ำ</label><input type="number" id="stashTargetInput" min="0" step="any" value="0" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
+                    </div>
+                    <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">ผูกกับงานหลัก</label><select id="stashTaskLinkInput" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></select></div>
+                    <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">หมายเหตุ / ผู้ดูแล</label><input type="text" id="stashNoteInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
+                    <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeStashFormModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800">ยกเลิก</button><button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400">บันทึก</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="memberDetailModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeMemberDetailModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-3 sm:p-4">
+            <div class="relative w-full max-w-2xl bg-slate-900 rounded-3xl shadow-2xl border border-slate-700/80 overflow-hidden fade-in flex flex-col max-h-[90vh]">
+                <div class="px-5 sm:px-6 py-4 border-b border-slate-800 flex items-start justify-between gap-4 bg-slate-950/60">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="detailName" class="text-base sm:text-lg font-bold text-white truncate">ชื่อสมาชิก</h2>
+                            <span id="detailStatusBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold">สถานะ</span>
+                        </div>
+                        <p id="detailMeta" class="text-xs text-slate-400 mt-0.5 truncate">บทบาท • รหัส • ติดต่อ</p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0"><button onclick="openEditMemberInfoModal()" class="edit-only p-2 text-slate-400 hover:text-indigo-400 hover:bg-slate-800 rounded-xl"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteCurrentMember()" class="edit-only p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-xl"><i data-lucide="trash-2" class="w-4 h-4"></i></button><button onclick="closeMemberDetailModal()" class="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+                </div>
+                <div class="px-5 sm:px-6 py-3.5 bg-slate-900 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex-1"><div class="flex items-center justify-between text-xs mb-1.5"><span class="font-medium text-slate-300">ความคืบหน้าการส่งของ/งาน</span><span id="detailProgressText" class="font-bold text-indigo-400">0/6 รายการ (0%)</span></div><div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden"><div id="detailProgressBar" class="bg-gradient-to-r from-indigo-500 to-emerald-400 h-2 rounded-full" style="width: 0%"></div></div></div>
+                    <div class="edit-only flex items-center gap-2 shrink-0"><button onclick="markAllTasksDoneForMember()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">ติ๊กส่งครบทั้งหมด</button><button onclick="clearAllTasksForMember()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">ล้างสถานะ</button></div>
+                </div>
+                <div class="p-4 sm:p-6 overflow-y-auto space-y-3 flex-1 bg-slate-950/40" id="detailTaskList"></div>
+                <div class="edit-only px-5 sm:px-6 py-4 border-t border-slate-800 bg-slate-900">
+                    <form onsubmit="addTaskFromMemberDetail(event)" class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="newPersonalTaskInput" placeholder="เพิ่มรายการเฉพาะบุคคล..." required class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                        <div class="flex gap-2"><select id="newPersonalTaskScope" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200"><option value="personal">เฉพาะคนนี้</option><option value="global">เพิ่มให้ทุกคน</option></select><button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500">+ เพิ่ม</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="taskDetailModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeTaskDetailModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-2xl bg-slate-900 rounded-3xl shadow-2xl border border-slate-700/80 overflow-hidden fade-in flex flex-col max-h-[88vh]">
+                <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60"><div><h2 id="taskDetailTitle" class="text-base sm:text-lg font-bold text-white">ชื่องาน</h2><p id="taskDetailSubtitle" class="text-xs text-slate-400">ยอดรวมและสถานะสมาชิก</p></div><div class="flex items-center gap-2"><button id="taskDetailCopyBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">คัดลอกสรุปงานนี้</button><button onclick="closeTaskDetailModal()" class="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button></div></div>
+                <div id="taskDetailBody" class="p-5 overflow-y-auto space-y-2.5 flex-1 bg-slate-950/40"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="weaponFormModal" class="hidden fixed inset-0 z-[60] overflow-y-auto">
+        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeWeaponFormModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-md bg-slate-900 rounded-3xl shadow-2xl border border-slate-700/80 overflow-hidden fade-in">
+                <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between"><h2 id="weaponFormTitle" class="text-base font-bold text-white">ลงทะเบียนปืน</h2><button onclick="closeWeaponFormModal()" class="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+                <form onsubmit="saveWeaponForm(event)" class="p-6 space-y-4">
+                    <input type="hidden" id="editWeaponId"><input type="hidden" id="weaponMediaIdInput"><input type="hidden" id="weaponImageDataInput">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between"><label class="block text-xs font-semibold text-slate-300">รูปภาพปืน (ใช้ร่วมกันได้)</label><button type="button" onclick="clearWeaponImage()" class="text-[11px] text-rose-400 hover:text-rose-300">ลบรูป</button></div>
+                        <div class="flex items-center gap-3">
+                            <div class="w-20 h-14 rounded-xl bg-slate-950 border border-slate-800 overflow-hidden flex items-center justify-center shrink-0"><img id="weaponImagePreview" src="" alt="Preview" class="hidden w-full h-full object-cover"><i id="weaponImagePlaceholder" data-lucide="crosshair" class="w-6 h-6 text-slate-600"></i></div>
+                            <div class="flex-1 space-y-1.5">
+                                <div class="flex gap-1.5"><label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer"><i data-lucide="upload" class="w-3.5 h-3.5 text-rose-400"></i>อัปโหลดใหม่<input type="file" id="weaponImageFile" accept="image/*" onchange="handleWeaponImageFile(event)" class="hidden"></label><select id="weaponSharedMediaSelect" onchange="handleSharedMediaPick(this.value)" class="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200"></select></div>
+                                <input type="url" id="weaponImageUrlInput" oninput="handleWeaponImageUrl(this.value)" placeholder="หรือวางลิงก์ URL..." class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">เลขทะเบียน *</label><input type="text" id="weaponSerialInput" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
+                        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">รุ่น / ชนิดปืน *</label><input type="text" id="weaponModelInput" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">ผู้ถือครอง</label><select id="weaponOwnerSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></select></div>
+                        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">สถานะ</label><select id="weaponStatusInput" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"><option value="vault">อยู่ในคลัง</option><option value="issued">เบิกใช้งาน</option><option value="review">รอตรวจสอบ</option><option value="lost">สูญหาย</option></select></div>
+                    </div>
+                    <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">หมายเหตุ</label><input type="text" id="weaponNoteInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
+                    <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeWeaponFormModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800">ยกเลิก</button><button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-500">บันทึก</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="weaponLightboxModal" class="hidden fixed inset-0 z-[75] overflow-y-auto">
+        <div class="fixed inset-0 bg-black/85 backdrop-blur-sm" onclick="closeWeaponLightbox()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-2xl bg-slate-900 rounded-3xl border border-slate-700 overflow-hidden fade-in">
+                <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between"><div><h3 id="lightboxTitle" class="text-sm font-bold text-white">ทะเบียนปืน</h3><p id="lightboxSub" class="text-xs text-slate-400"></p></div><button onclick="closeWeaponLightbox()" class="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+                <div class="p-4 bg-slate-950 flex items-center justify-center"><img id="lightboxImg" src="" alt="Weapon" class="max-h-[65vh] rounded-2xl object-contain"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="masterChecklistModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeMasterChecklistModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-xl bg-slate-900 rounded-3xl shadow-2xl border border-slate-700/80 overflow-hidden fade-in flex flex-col max-h-[85vh]">
+                <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60"><h2 class="text-base font-bold text-white">จัดการรายการงานกลาง (Master Checklist)</h2><button onclick="closeMasterChecklistModal()" class="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+                <div class="px-6 py-4 border-b border-slate-800 bg-slate-900"><form onsubmit="addMasterTask(event)" class="flex gap-2"><input type="text" id="newMasterTaskInput" placeholder="เพิ่มงานหลักใหม่..." required class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"><button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500">+ เพิ่มงาน</button></form></div>
+                <div id="masterTasksList" class="p-6 overflow-y-auto space-y-2.5 flex-1 bg-slate-950/40"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="memberFormModal" class="hidden fixed inset-0 z-[60] overflow-y-auto">
+        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeMemberFormModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-md bg-slate-900 rounded-3xl shadow-2xl border border-slate-700/80 overflow-hidden fade-in">
+                <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between"><h2 id="memberFormTitle" class="text-base font-bold text-white">เพิ่มสมาชิกใหม่</h2><button onclick="closeMemberFormModal()" class="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+                <form onsubmit="saveMemberForm(event)" class="p-6 space-y-4">
+                    <input type="hidden" id="editMemberId">
+                    <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">ชื่อในเกม / ฉายา *</label><input type="text" id="memberNameInput" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
+                    <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">ยศ / ตำแหน่งในแก๊ง</label><input type="text" id="memberRoleInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">ID / เลขสมาชิก</label><input type="text" id="memberCodeInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
+                        <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Discord / เบอร์ในเกม</label><input type="text" id="memberContactInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeMemberFormModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800">ยกเลิก</button><button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500">บันทึกข้อมูล</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="editProjectModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeEditProjectModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-md bg-slate-900 rounded-3xl shadow-2xl border border-slate-700/80 overflow-hidden fade-in">
+                <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between"><h2 class="text-base font-bold text-white">แก้ไขชื่อกลุ่ม / แก๊ง และโลโก้</h2><button onclick="closeEditProjectModal()" class="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+                <form onsubmit="saveProjectTitle(event)" class="p-6 space-y-4">
+                    <input type="hidden" id="gangLogoDataInput">
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between"><label class="block text-xs font-semibold text-slate-300">โลโก้แก๊ง</label><button type="button" onclick="clearGangLogo()" class="text-[11px] text-rose-400 hover:text-rose-300">ลบโลโก้</button></div>
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-16 h-16 rounded-2xl bg-slate-950 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0"><img id="gangLogoPreview" src="" alt="Preview" class="hidden w-full h-full object-cover"><i id="gangLogoPlaceholder" data-lucide="shield-check" class="w-7 h-7 text-slate-500"></i></div>
+                            <div class="flex-1 space-y-1.5"><label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 text-slate-200 border border-slate-700 cursor-pointer"><i data-lucide="upload" class="w-3.5 h-3.5 text-indigo-400"></i>อัปโหลดโลโก้<input type="file" id="gangLogoFile" accept="image/*" onchange="handleGangLogoFile(event)" class="hidden"></label><input type="url" id="gangLogoUrlInput" oninput="handleGangLogoUrl(this.value)" placeholder="หรือวางลิงก์ URL โลโก้..." class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"></div>
+                        </div>
+                    </div>
+                    <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">ชื่อกลุ่ม / แก๊ง *</label><input type="text" id="projectTitleInput" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
+                    <div class="flex justify-end gap-2 pt-1"><button type="button" onclick="closeEditProjectModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800">ยกเลิก</button><button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500">บันทึก</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="hidden fixed inset-0 z-[70] overflow-y-auto">
+        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeConfirmModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-sm bg-slate-900 rounded-3xl shadow-2xl border border-slate-700/80 p-6 text-center fade-in">
+                <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center mx-auto mb-3"><i data-lucide="alert-triangle" class="w-6 h-6"></i></div>
+                <h3 id="confirmTitle" class="text-base font-bold text-white mb-1">ยืนยันการดำเนินการ</h3>
+                <p id="confirmMessage" class="text-sm text-slate-400 mb-5">คุณต้องการดำเนินการนี้ใช่หรือไม่?</p>
+                <div class="flex justify-center gap-2.5"><button onclick="closeConfirmModal()" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800 text-slate-200 hover:bg-slate-700">ยกเลิก</button><button id="confirmOkBtn" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-500">ยืนยัน</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        const STORAGE_KEY = 'rp_gang_task_tracker_v7';
+        const LEGACY_KEYS = ['rp_gang_task_tracker_v6', 'rp_gang_task_tracker_v5', 'rp_gang_task_tracker_v4', 'rp_gang_task_tracker_v3', 'rp_gang_task_tracker_v2', 'rp_gang_task_tracker_v1'];
+        const IDB_NAME = 'rp_gang_tracker_db_v72';
+        const IDB_STORE = 'state_store';
+        const IDB_RECORD_KEY = 'main_state';
+
+        // ---- URL Parameters for External Read-Only Feed / Firebase ----
+        const urlParams = new URLSearchParams(window.location.search);
+        const viewParam = urlParams.get('view');
+        const feedParam = urlParams.get('feed');
+        const fbParam = urlParams.get('fb');
+        let isReadOnlyMode = viewParam === 'readonly';
+
+        function isValidSnapshot(data) {
+            return Boolean(
+                data &&
+                typeof data === 'object' &&
+                Array.isArray(data.masterTasks) &&
+                Array.isArray(data.members)
+            );
+        }
+
+        async function fetchRemoteSnapshot(remoteUrl) {
+            const res = await fetch(remoteUrl, { cache: 'no-store' });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const json = await res.json();
+            const payload = isValidSnapshot(json) ? json : (json && json.snapshot);
+            if (!isValidSnapshot(payload)) throw new Error('Invalid snapshot format');
+            return payload;
+        }
+
+        async function tryLoadRemoteState(def) {
+            const remoteSource = fbParam || feedParam;
+            if (!remoteSource) return null;
+            if (viewParam === 'readonly') isReadOnlyMode = true;
+            try {
+                const remoteData = await fetchRemoteSnapshot(remoteSource);
+                return normalizeSnapshot(remoteData, def);
+            } catch (err) {
+                console.warn('Remote snapshot load failed:', err);
+                showToast('โหลดข้อมูลจากลิงก์ภายนอกไม่สำเร็จ กำลังใช้ข้อมูลในเครื่อง');
+                return null;
+            }
+        }
+
+        function applyReadOnlyUI() {
+            if (!isReadOnlyMode) return;
+            document.body.classList.add('readonly-mode');
+            const banner = document.getElementById('readOnlyBanner');
+            if (banner) banner.classList.remove('hidden');
+        }
+        // --------------------------------------------------------------
+
+        const DEFAULT_MASTER_TASKS = [
+            { id: 't1', title: 'ส่งเงิน' },
+            { id: 't2', title: 'ส่งงานเหมือง' },
+            { id: 't3', title: 'ส่งงานไม้' },
+            { id: 't4', title: 'งานอาหาร' },
+            { id: 't5', title: 'กองกลางของแดง (ผิดกฎหมาย)' },
+            { id: 't6', title: 'ห้องคลังทะเบียนปืน' }
+        ];
+        const DEFAULT_STASH_CATEGORIES = [
+            { id: 'money', label: 'เงินสด / กองกลาง' },
+            { id: 'farm', label: 'แร่ / ไม้ / อาหาร' },
+            { id: 'red', label: 'ของแดง / ผิดกฎหมาย' },
+            { id: 'gear', label: 'ยา / เกราะ / ยุทธปัจจัย' }
+        ];
+
+        let state = { projectTitle: 'เทพรักษา', gangLogo: '', masterTasks: [], members: [], stashCategories: [], stash: [], weaponMedia: [], weapons: [] };
+        let currentFilter = 'all', currentView = 'members', currentWeaponModel = 'all', activeMemberId = null, activeTaskId = null, confirmCallback = null, stashFormReopenAfterCat = false, pendingImportSnapshot = null, pendingSharedMediaImage = '', idbReady = null;
+
+        function openIDB() { if (idbReady) return idbReady; idbReady = new Promise((r) => { if (!('indexedDB' in window)) return r(null); const req = indexedDB.open(IDB_NAME, 1); req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE); }; req.onsuccess = () => r(req.result); req.onerror = () => r(null); }); return idbReady; }
+        async function readIDBState() { const db = await openIDB(); if (!db) return null; return new Promise((r) => { try { const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(IDB_RECORD_KEY); req.onsuccess = () => r(req.result || null); req.onerror = () => r(null); } catch (_) { r(null); } }); }
+        async function writeIDBState(p) { const db = await openIDB(); if (!db) return false; return new Promise((r) => { try { const tx = db.transaction(IDB_STORE, 'readwrite'); tx.objectStore(IDB_STORE).put(p, IDB_RECORD_KEY); tx.oncomplete = () => r(true); tx.onerror = () => r(false); } catch (_) { r(false); } }); }
+
+        function createDefaultState() {
+            const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
+            return {
+                projectTitle: 'เทพรักษา', gangLogo: '', masterTasks: JSON.parse(JSON.stringify(DEFAULT_MASTER_TASKS)),
+                members: [{ id: 'm1', name: 'Keng Shadow (เก่ง)', role: 'รองหัวหน้า', code: '#001', contact: '555-0101', tasks: { t1: { status: 'done', note: 'ส่งแล้ว $50,000', updatedAt: now }, t2: { status: 'done', note: 'เหล็ก 50 ก้อน', updatedAt: now }, t3: { status: 'done', note: 'ไม้ 40 ท่อน', updatedAt: now }, t4: { status: 'done', note: 'กล่องข้าว 20 ชุด', updatedAt: now }, t5: { status: 'done', note: 'ส่งครบ', updatedAt: now }, t6: { status: 'done', note: 'ปืนพก #NF-01', updatedAt: now } }, personalTasks: [] }],
+                stashCategories: JSON.parse(JSON.stringify(DEFAULT_STASH_CATEGORIES)),
+                stash: [{ id: 's1', name: 'เงินสดกองกลาง', category: 'money', qty: 100000, unit: '$', target: 150000, taskId: 't1', note: 'ตู้เซฟห้องบอส', updatedAt: now }],
+                weaponMedia: [], weapons: []
+            };
+        }
+
+        function compressImageDataUrl(src, maxSide = 640, quality = 0.78) {
+            return new Promise((resolve) => {
+                if (!isSafeImageSrc(src) || /^https?:\/\//i.test(src)) return resolve(src);
+                const img = new Image();
+                img.onload = () => {
+                    let { width: w, height: h } = img;
+                    if (w > maxSide || h > maxSide) { if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; } else { w = Math.round((w * maxSide) / h); h = maxSide; } }
+                    const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h);
+                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                    try { const out = c.toDataURL('image/webp', quality); resolve(out.length < src.length ? out : src); } catch (_) { resolve(src); }
+                };
+                img.onerror = () => resolve(src); img.src = src;
+            });
+        }
+
+        function deduplicateWeaponMedia(snapshot) {
+            const mediaList = Array.isArray(snapshot.weaponMedia) ? [...snapshot.weaponMedia] : [];
+            const srcToId = new Map(); mediaList.forEach(m => { if (m && m.src) srcToId.set(m.src, m.id); });
+            (snapshot.weapons || []).forEach((w, i) => {
+                if (w.mediaId && mediaList.some(m => m.id === w.mediaId)) return;
+                if (isSafeImageSrc(w.image)) {
+                    let mid = srcToId.get(w.image);
+                    if (!mid) { mid = 'media_' + (w.model || 'gun').toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + i; mediaList.push({ id: mid, name: `${w.model || 'ปืน'} (ใช้ร่วมกัน)`, model: w.model || '', src: w.image }); srcToId.set(w.image, mid); }
+                    w.mediaId = mid; w.image = '';
+                }
+            });
+            snapshot.weaponMedia = mediaList; return snapshot;
+        }
+
+        async function saveState() {
+            if (isReadOnlyMode) return;
+            const ok = await writeIDBState(state);
+            if (!ok) {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+                catch (_) { showToast('บันทึกข้อมูลไม่สำเร็จ พื้นที่เต็ม'); }
+            }
+        }
+        function mergeById(a, b) { const map = new Map(); [...(Array.isArray(b) ? b : []), ...(Array.isArray(a) ? a : [])].forEach((item, i) => { if (!item) return; const key = item.id || `auto_${i}_${item.serial || ''}`; const prev = map.get(key); if (!prev) map.set(key, { ...item, id: item.id || key }); else map.set(key, { ...prev, ...item, tasks: { ...(prev.tasks || {}), ...(item.tasks || {}) }, personalTasks: (item.personalTasks && item.personalTasks.length) ? item.personalTasks : (prev.personalTasks || []) }); }); return Array.from(map.values()); }
+        function normalizeSnapshot(parsed, fallback) {
+            const cats = Array.isArray(parsed.stashCategories) && parsed.stashCategories.length ? parsed.stashCategories : JSON.parse(JSON.stringify(DEFAULT_STASH_CATEGORIES));
+            const stashItems = Array.isArray(parsed.stash) ? parsed.stash : [];
+            stashItems.forEach(item => { if (item && item.category && !cats.some(c => c.id === item.category)) cats.push({ id: item.category, label: item.category }); });
+            return deduplicateWeaponMedia({ projectTitle: parsed.projectTitle || fallback.projectTitle, gangLogo: isSafeImageSrc(parsed.gangLogo) ? parsed.gangLogo : (fallback.gangLogo || ''), masterTasks: Array.isArray(parsed.masterTasks) && parsed.masterTasks.length ? parsed.masterTasks : fallback.masterTasks, members: Array.isArray(parsed.members) ? parsed.members : [], stashCategories: cats, stash: stashItems, weaponMedia: Array.isArray(parsed.weaponMedia) ? parsed.weaponMedia : [], weapons: Array.isArray(parsed.weapons) ? parsed.weapons.map(w => ({ mediaId: '', image: '', ...w })) : [] });
+        }
+        function collectLocalStorageSnapshots() {
+            const keys = new Set([STORAGE_KEY, ...LEGACY_KEYS]);
+            try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('rp_gang_task_tracker')) keys.add(k); } } catch (_) {}
+            const snaps = []; keys.forEach(k => { try { const raw = localStorage.getItem(k); if (!raw) return; const p = JSON.parse(raw); if (p && Array.isArray(p.masterTasks) && Array.isArray(p.members)) snaps.push({ key: k, data: p }); } catch (_) {} });
+            snaps.sort((a, b) => (Array.isArray(b.data.weapons) ? b.data.weapons.length : 0) - (Array.isArray(a.data.weapons) ? a.data.weapons.length : 0)); return snaps;
+        }
+        async function loadState() {
+            const def = createDefaultState();
+            const remoteData = await tryLoadRemoteState(def);
+            if (remoteData) {
+                state = remoteData;
+                applyReadOnlyUI();
+                return;
+            }
+            const idbData = await readIDBState();
+            if (idbData && Array.isArray(idbData.masterTasks) && Array.isArray(idbData.members)) {
+                state = normalizeSnapshot(idbData, def);
+                applyReadOnlyUI();
+                return;
+            }
+            const snaps = collectLocalStorageSnapshots();
+            if (!snaps.length) {
+                state = def;
+                await saveState();
+                applyReadOnlyUI();
+                return;
+            }
+            let merged = normalizeSnapshot(snaps[0].data, def);
+            for (let i = 1; i < snaps.length; i++) { const next = normalizeSnapshot(snaps[i].data, def); merged = { projectTitle: merged.projectTitle !== def.projectTitle ? merged.projectTitle : next.projectTitle, gangLogo: merged.gangLogo || next.gangLogo || '', masterTasks: mergeById(merged.masterTasks, next.masterTasks), members: mergeById(merged.members, next.members), stashCategories: mergeById(merged.stashCategories, next.stashCategories), stash: mergeById(merged.stash, next.stash), weaponMedia: mergeById(merged.weaponMedia, next.weaponMedia), weapons: next.weapons.length ? mergeById(merged.weapons, next.weapons) : merged.weapons }; }
+            state = deduplicateWeaponMedia(merged);
+            await saveState();
+            applyReadOnlyUI();
+        }
+
+        function escapeHtml(str) { return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
+        function isSafeImageSrc(src) { return typeof src === 'string' && (/^data:image\/(png|jpe?g|webp|gif|svg\+xml);base64,/i.test(src) || /^https?:\/\//i.test(src)); }
+        function getWeaponImageSrc(w) { if (!w) return ''; if (w.mediaId) { const m = (state.weaponMedia || []).find(x => x.id === w.mediaId); if (m && isSafeImageSrc(m.src)) return m.src; } return isSafeImageSrc(w.image) ? w.image : ''; }
+
+        function getGangMoneySummary() {
+            const stash = state.stash || [];
+            const moneyItems = stash.filter(i => i.category === 'money' || /เงิน|กองกลาง|\$|฿|บาท/.test(`${i.name || ''} ${i.unit || ''}`));
+            if (moneyItems.length) {
+                const total = moneyItems.reduce((sum, i) => sum + (Number(i.qty) || 0), 0);
+                const unit = moneyItems[0].unit || '$';
+                return { total, unit, source: moneyItems.length === 1 ? moneyItems[0].name : `คลัง ${moneyItems.length} รายการ` };
+            }
+            const t1 = state.masterTasks.find(t => t.id === 't1');
+            const taskMoney = t1 ? getTaskSummary(t1).totalAmount : 0;
+            return { total: taskMoney, unit: '$', source: 'จากยอดส่งเงินสมาชิก' };
+        }
+
+        function openMoneyStashView() {
+            switchView('stash');
+            const cats = state.stashCategories || [];
+            if (cats.some(c => c.id === 'money')) {
+                document.getElementById('stashCategoryFilter').value = 'money';
+                renderStash();
+            }
+        }
+
+        function renderKPIs() {
+            let completed = 0, partial = 0, pending = 0, doneTasks = 0, totalTasks = 0;
+            state.members.forEach(m => { const s = getMemberStats(m); if (s.status === 'completed') completed++; else if (s.status === 'partial') partial++; else pending++; doneTasks += s.done; totalTasks += s.total; });
+            const pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+            document.getElementById('kpiTotalMembers').textContent = state.members.length;
+            document.getElementById('kpiCompleted').textContent = completed;
+            document.getElementById('kpiPartial').textContent = partial;
+            document.getElementById('kpiPending').textContent = pending;
+            const money = getGangMoneySummary();
+            document.getElementById('kpiVaultMoney').textContent = Number(money.total || 0).toLocaleString('th-TH');
+            document.getElementById('kpiVaultMoneyUnit').textContent = money.unit;
+            document.getElementById('kpiVaultMoneySource').textContent = money.source;
+            document.getElementById('kpiProgressText').textContent = pct + '%';
+            document.getElementById('kpiProgressBar').style.width = pct + '%';
+            document.getElementById('kpiTaskCountDetail').textContent = `ส่งแล้ว ${doneTasks} / ${totalTasks} รายการ`;
+        }
+
+        function openSharedMediaModal() { if (isReadOnlyMode) return; pendingSharedMediaImage = ''; document.getElementById('sharedMediaUploadPreviewWrap').classList.add('hidden'); document.getElementById('sharedMediaNameInput').value = ''; document.getElementById('sharedMediaModelInput').value = currentWeaponModel !== 'all' ? currentWeaponModel : ''; renderSharedMediaGrid(); document.getElementById('sharedMediaModal').classList.remove('hidden'); lucide.createIcons(); }
+        function closeSharedMediaModal() { document.getElementById('sharedMediaModal').classList.add('hidden'); }
+        async function handleSharedMediaFile(e) { const file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return; const r = new FileReader(); r.onload = async () => { pendingSharedMediaImage = await compressImageDataUrl(String(r.result || ''), 720, 0.78); document.getElementById('sharedMediaUploadPreview').src = pendingSharedMediaImage; document.getElementById('sharedMediaUploadPreviewWrap').classList.remove('hidden'); }; r.readAsDataURL(file); }
+        async function savePendingSharedMedia() { if (!pendingSharedMediaImage || isReadOnlyMode) return; const name = (document.getElementById('sharedMediaNameInput').value || '').trim() || 'รูปปืนใช้ร่วมกัน', model = (document.getElementById('sharedMediaModelInput').value || '').trim(); if (!state.weaponMedia) state.weaponMedia = []; const id = 'media_' + Date.now(); state.weaponMedia.push({ id, name, model, src: pendingSharedMediaImage }); pendingSharedMediaImage = ''; document.getElementById('sharedMediaUploadPreviewWrap').classList.add('hidden'); document.getElementById('sharedMediaNameInput').value = ''; await saveState(); renderSharedMediaGrid(); populateSharedMediaSelect(id); showToast('เพิ่มรูปลงคลังใช้ร่วมกันแล้ว'); }
+        function addSharedMedia(e) { e.preventDefault(); if (!pendingSharedMediaImage) return showToast('กรุณาเลือกไฟล์รูปก่อน'); savePendingSharedMedia(); }
+        function renderSharedMediaGrid() { const list = state.weaponMedia || [], grid = document.getElementById('sharedMediaGrid'); if (!list.length) { grid.innerHTML = '<div class="col-span-full text-center text-slate-400 text-sm py-8">ยังไม่มีรูปในคลังใช้ร่วมกัน</div>'; return; } grid.innerHTML = list.map(m => `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2.5"><div class="flex items-center gap-3"><img src="${escapeHtml(m.src)}" class="w-16 h-12 rounded-xl object-cover border border-slate-700 shrink-0"><div class="min-w-0 flex-1"><div class="text-sm font-semibold text-white truncate">${escapeHtml(m.name)}</div><div class="text-xs text-slate-400 truncate">${m.model ? 'รุ่น: ' + escapeHtml(m.model) + ' • ' : ''}ใช้ร่วม ${(state.weapons || []).filter(w => w.mediaId === m.id).length} กระบอก</div></div></div><div class="flex items-center justify-between gap-2"><button type="button" onclick="applySharedMediaToModel('${m.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">ใช้กับรุ่นนี้ทั้งหมด</button><button type="button" onclick="deleteSharedMedia('${m.id}')" class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></div>`).join(''); lucide.createIcons(); }
+        async function applySharedMediaToModel(mediaId) { if (isReadOnlyMode) return; const m = (state.weaponMedia || []).find(x => x.id === mediaId); if (!m) return; const targetModel = (m.model || (currentWeaponModel !== 'all' ? currentWeaponModel : '')).trim(); if (!targetModel) return showToast('กรุณาระบุชื่อรุ่นในรูป หรือเลือกตัวกรองรุ่นก่อน'); let c = 0; (state.weapons || []).forEach(w => { if ((w.model || '').trim().toLowerCase() === targetModel.toLowerCase()) { w.mediaId = mediaId; w.image = ''; c++; } }); await saveState(); renderSharedMediaGrid(); renderWeaponRegistry(); showToast(`ใช้รูป "${m.name}" ร่วมกับ ${targetModel} แล้ว ${c} กระบอก`); }
+        async function deleteSharedMedia(mediaId) { if (isReadOnlyMode) return; (state.weapons || []).forEach(w => { if (w.mediaId === mediaId) w.mediaId = ''; }); state.weaponMedia = (state.weaponMedia || []).filter(x => x.id !== mediaId); await saveState(); renderSharedMediaGrid(); renderWeaponRegistry(); showToast('ลบรูปแล้ว'); }
+        function populateSharedMediaSelect(selId = '') { const sel = document.getElementById('weaponSharedMediaSelect'); if (!sel) return; const list = state.weaponMedia || []; sel.innerHTML = `<option value="">-- เลือกรูปใช้ร่วมกัน (${list.length}) --</option>` + list.map(m => `<option value="${escapeHtml(m.id)}" ${m.id === selId ? 'selected' : ''}>${escapeHtml(m.name)}${m.model ? ' [' + escapeHtml(m.model) + ']' : ''}</option>`).join(''); }
+        function handleSharedMediaPick(mediaId) { if (!mediaId) { document.getElementById('weaponMediaIdInput').value = ''; return; } const m = (state.weaponMedia || []).find(x => x.id === mediaId); if (!m) return; document.getElementById('weaponMediaIdInput').value = m.id; document.getElementById('weaponImageDataInput').value = ''; document.getElementById('weaponImageUrlInput').value = ''; setWeaponImagePreview(m.src); }
+        function renderGangLogoHeader() { const img = document.getElementById('gangLogoHeaderImg'), icon = document.getElementById('gangLogoHeaderIcon'); if (isSafeImageSrc(state.gangLogo)) { img.src = state.gangLogo; img.classList.remove('hidden'); icon.classList.add('hidden'); } else { img.src = ''; img.classList.add('hidden'); icon.classList.remove('hidden'); } }
+        function setGangLogoPreview(src) { const img = document.getElementById('gangLogoPreview'), ph = document.getElementById('gangLogoPlaceholder'), h = document.getElementById('gangLogoDataInput'); if (isSafeImageSrc(src)) { h.value = src; img.src = src; img.classList.remove('hidden'); ph.classList.add('hidden'); } else { h.value = ''; img.src = ''; img.classList.add('hidden'); ph.classList.remove('hidden'); } }
+        function clearGangLogo() { document.getElementById('gangLogoFile').value = ''; document.getElementById('gangLogoUrlInput').value = ''; setGangLogoPreview(''); }
+        function handleGangLogoUrl(v) { const c = v.trim(); document.getElementById('gangLogoDataInput').value = ''; if (!c) return setGangLogoPreview(''); if (/^https?:\/\//i.test(c)) setGangLogoPreview(c); }
+        function handleGangLogoFile(e) { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = async () => { const c = await compressImageDataUrl(String(r.result || ''), 256, 0.82); document.getElementById('gangLogoUrlInput').value = ''; setGangLogoPreview(c); }; r.readAsDataURL(f); }
+        function parseNoteAmount(note) { if (!note) return 0; const m = String(note).replace(/,/g, '').match(/(-?\d+(?:\.\d+)?)\s*(k|m|ล้าน|พัน)?/i); if (!m) return 0; let v = parseFloat(m[1]); if (Number.isNaN(v)) return 0; const u = (m[2] || '').toLowerCase(); if (u === 'k' || u === 'พัน') v *= 1000; if (u === 'm' || u === 'ล้าน') v *= 1000000; return v; }
+        function getStashCategoryLabel(catId) { const f = (state.stashCategories || []).find(c => c.id === catId); return f ? f.label : (catId || 'ไม่ระบุหมวดหมู่'); }
+        function populateStashCategorySelects(selForm = '') { const cats = state.stashCategories || [], filterSel = document.getElementById('stashCategoryFilter'); if (filterSel) { const prev = filterSel.value || 'all'; filterSel.innerHTML = `<option value="all">ทุกหมวดหมู่</option>` + cats.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`).join(''); filterSel.value = cats.some(c => c.id === prev) ? prev : 'all'; } const formSel = document.getElementById('stashCategoryInput'); if (formSel) { const prevF = selForm || formSel.value; formSel.innerHTML = cats.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`).join('') + `<option value="__custom__">+ หมวดหมู่เอง (พิมพ์ใหม่)</option>`; if (prevF === '__custom__') formSel.value = '__custom__'; else if (prevF && cats.some(c => c.id === prevF)) formSel.value = prevF; else if (cats[0]) formSel.value = cats[0].id; toggleCustomStashCategoryInput(); } }
+        function toggleCustomStashCategoryInput() { const sel = document.getElementById('stashCategoryInput'), wrap = document.getElementById('customStashCategoryWrap'), inp = document.getElementById('stashCustomCategoryInput'), isC = sel && sel.value === '__custom__'; wrap.classList.toggle('hidden', !isC); inp.required = isC; if (isC) inp.focus(); }
+        function openStashCategoryModal(reopen = false) { if (isReadOnlyMode) return; stashFormReopenAfterCat = reopen; if (reopen) document.getElementById('stashFormModal').classList.add('hidden'); renderStashCategoryList(); document.getElementById('stashCategoryModal').classList.remove('hidden'); lucide.createIcons(); }
+        function closeStashCategoryModal() { document.getElementById('stashCategoryModal').classList.add('hidden'); populateStashCategorySelects(); if (stashFormReopenAfterCat) { stashFormReopenAfterCat = false; document.getElementById('stashFormModal').classList.remove('hidden'); lucide.createIcons(); } }
+        function renderStashCategoryList() { const cats = state.stashCategories || []; document.getElementById('stashCategoryList').innerHTML = cats.map((c, i) => `<div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-xl p-2.5"><span class="w-6 text-center text-xs font-bold text-slate-500">${i + 1}</span><input type="text" value="${escapeHtml(c.label)}" onchange="renameStashCategory('${c.id}', this.value)" class="flex-1 bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5 text-sm text-white"><span class="text-[11px] text-slate-400 shrink-0">${(state.stash || []).filter(item => item.category === c.id).length} รายการ</span><button type="button" onclick="deleteStashCategory('${c.id}')" class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`).join(''); lucide.createIcons(); }
+        async function addStashCategory(e) { e.preventDefault(); if (isReadOnlyMode) return; const inp = document.getElementById('newStashCategoryInput'), label = inp.value.trim(); if (!label) return; const id = 'cat_' + Date.now(); state.stashCategories.push({ id, label }); inp.value = ''; await saveState(); populateStashCategorySelects(id); renderStashCategoryList(); renderStash(); showToast('เพิ่มหมวดหมู่ใหม่แล้ว'); }
+        async function renameStashCategory(catId, newLabel) { if (isReadOnlyMode) return; const cat = (state.stashCategories || []).find(c => c.id === catId); if (cat && newLabel.trim()) { cat.label = newLabel.trim(); await saveState(); populateStashCategorySelects(); renderStash(); renderKPIs(); } }
+        function deleteStashCategory(catId) { if (isReadOnlyMode) return; if ((state.stashCategories || []).length <= 1) return showToast('ต้องมีอย่างน้อย 1 หมวดหมู่'); openConfirm('ลบหมวดหมู่', 'ต้องการลบหมวดหมู่นี้ใช่หรือไม่?', async () => { state.stashCategories = state.stashCategories.filter(c => c.id !== catId); const fb = state.stashCategories[0].id; (state.stash || []).forEach(item => { if (item.category === catId) item.category = fb; }); await saveState(); populateStashCategorySelects(fb); renderStashCategoryList(); renderStash(); renderKPIs(); }); }
+        function switchView(view) { currentView = view; document.getElementById('memberToolbarSection').classList.toggle('hidden', view !== 'members'); document.getElementById('membersSection').classList.toggle('hidden', view !== 'members'); document.getElementById('taskSummarySection').classList.toggle('hidden', view !== 'tasks'); document.getElementById('stashSection').classList.toggle('hidden', view !== 'stash'); document.getElementById('weaponRegistrySection').classList.toggle('hidden', view !== 'weapons'); const idle = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-colors whitespace-nowrap'; document.getElementById('viewTabMembers').className = view === 'members' ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white whitespace-nowrap' : idle; document.getElementById('viewTabTasks').className = view === 'tasks' ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white whitespace-nowrap' : idle; document.getElementById('viewTabStash').className = view === 'stash' ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950 whitespace-nowrap' : idle; document.getElementById('viewTabWeapons').className = view === 'weapons' ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-rose-600 text-white whitespace-nowrap' : idle; renderAll(); }
+        function getMemberStats(m) { const allTasks = [...state.masterTasks.map(t => ({ id: t.id, title: t.title, isPersonal: false, data: (m.tasks && m.tasks[t.id]) || { status: 'pending', note: '', updatedAt: '' } })), ...(m.personalTasks || []).map(t => ({ id: t.id, title: t.title, isPersonal: true, data: { status: t.status || 'pending', note: t.note || '', updatedAt: t.updatedAt || '' } }))]; const total = allTasks.length, done = allTasks.filter(t => t.data.status === 'done').length, review = allTasks.filter(t => t.data.status === 'review').length, missing = allTasks.filter(t => t.data.status !== 'done'), status = total > 0 && done === total ? 'completed' : (done > 0 || review > 0 ? 'partial' : 'pending'); return { total, done, review, missing, status, percent: total ? Math.round((done / total) * 100) : 0, allTasks }; }
+        function getTaskSummary(task) { let done = 0, review = 0, pending = 0, totalAmount = 0; const entries = state.members.map(m => { const data = (m.tasks && m.tasks[task.id]) || { status: 'pending', note: '', updatedAt: '' }; if (data.status === 'done') done++; else if (data.status === 'review') review++; else pending++; const amount = parseNoteAmount(data.note); if (data.status !== 'pending') totalAmount += amount; return { member: m, status: data.status || 'pending', note: data.note || '', updatedAt: data.updatedAt || '', amount }; }); return { task, done, review, pending, total: state.members.length, totalAmount, entries }; }
+        function renderAll() { document.getElementById('projectTitleDisplay').textContent = state.projectTitle; document.getElementById('masterBtnLabel').textContent = `จัดการงานหลัก (${state.masterTasks.length} รายการ)`; document.getElementById('sharedMediaCountLabel').textContent = (state.weaponMedia || []).length; renderGangLogoHeader(); populateStashCategorySelects(); renderKPIs(); if (currentView === 'tasks') renderTaskSummary(); else if (currentView === 'stash') renderStash(); else if (currentView === 'weapons') renderWeaponRegistry(); else renderMembers(); lucide.createIcons(); }
+        function getStashStatus(item) { const qty = Number(item.qty) || 0, target = Number(item.target) || 0; if (qty <= 0) return 'empty'; if (target > 0 && qty < target) return 'low'; return 'ok'; }
+        function renderStash() { const items = state.stash || []; let ok = 0, low = 0, emptyCount = 0; items.forEach(i => { const st = getStashStatus(i); if (st === 'ok') ok++; else if (st === 'low') low++; else emptyCount++; }); document.getElementById('stashKpiTotal').textContent = items.length; document.getElementById('stashKpiOk').textContent = ok; document.getElementById('stashKpiLow').textContent = low; document.getElementById('stashKpiEmpty').textContent = emptyCount; const q = (document.getElementById('stashSearchInput').value || '').trim().toLowerCase(), cat = document.getElementById('stashCategoryFilter').value; const filtered = items.filter(i => (cat === 'all' || i.category === cat) && (!q || [i.name, i.note, getStashCategoryLabel(i.category)].join(' ').toLowerCase().includes(q))); const tbody = document.getElementById('stashTableBody'), emptyEl = document.getElementById('stashEmptyState'); if (!filtered.length) { tbody.innerHTML = ''; emptyEl.classList.remove('hidden'); return; } emptyEl.classList.add('hidden'); tbody.innerHTML = filtered.map(item => { const st = getStashStatus(item), badge = st === 'ok' ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">พอใช้</span>' : st === 'low' ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">ใกล้หมด</span>' : '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">ขาดแคลน</span>'; const step = item.category === 'money' ? 5000 : 1; return `<tr class="hover:bg-slate-800/40"><td class="py-3 px-4 font-semibold text-white">${escapeHtml(item.name)}</td><td class="py-3 px-4 text-xs text-slate-300">${escapeHtml(getStashCategoryLabel(item.category))}</td><td class="py-3 px-4 font-mono text-amber-300 font-semibold">${Number(item.qty || 0).toLocaleString('th-TH')} ${escapeHtml(item.unit || '')}</td><td class="py-3 px-4">${badge}</td><td class="py-3 px-4 text-xs text-slate-400">${escapeHtml(item.note || '-')}</td><td class="edit-only py-3 px-4 text-right whitespace-nowrap"><button onclick="adjustStashQty('${item.id}', -${step})" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-rose-300 text-xs font-bold mr-1">-${step.toLocaleString('th-TH')}</button><button onclick="adjustStashQty('${item.id}', ${step})" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500/20 text-emerald-300 text-xs font-bold mr-2">+${step.toLocaleString('th-TH')}</button><button onclick="openEditStashModal('${item.id}')" class="p-1.5 text-slate-400 hover:text-indigo-400 rounded-lg"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteStashItem('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`; }).join(''); lucide.createIcons(); }
+        function populateStashTaskSelect(selId = '') { document.getElementById('stashTaskLinkInput').innerHTML = `<option value="">ไม่ผูกกับงานหลัก</option>` + state.masterTasks.map(t => `<option value="${t.id}" ${t.id === selId ? 'selected' : ''}>${escapeHtml(t.title)}</option>`).join(''); }
+        function openAddStashModal() { if (isReadOnlyMode) return; stashFormReopenAfterCat = false; document.getElementById('stashFormTitle').textContent = 'เพิ่มของกลางเข้าคลัง'; ['editStashId','stashNameInput','stashCustomCategoryInput','stashNoteInput'].forEach(id => document.getElementById(id).value = ''); document.getElementById('stashUnitInput').value = 'ชิ้น'; document.getElementById('stashQtyInput').value = '0'; document.getElementById('stashTargetInput').value = '0'; populateStashCategorySelects(''); populateStashTaskSelect(''); document.getElementById('stashFormModal').classList.remove('hidden'); lucide.createIcons(); }
+        function openEditStashModal(id) { if (isReadOnlyMode) return; const item = (state.stash || []).find(x => x.id === id); if (!item) return; stashFormReopenAfterCat = false; document.getElementById('stashFormTitle').textContent = 'แก้ไขของกลาง'; document.getElementById('editStashId').value = item.id; document.getElementById('stashNameInput').value = item.name || ''; document.getElementById('stashUnitInput').value = item.unit || 'ชิ้น'; document.getElementById('stashQtyInput').value = item.qty ?? 0; document.getElementById('stashTargetInput').value = item.target ?? 0; document.getElementById('stashNoteInput').value = item.note || ''; populateStashCategorySelects(item.category || ''); populateStashTaskSelect(item.taskId || ''); document.getElementById('stashFormModal').classList.remove('hidden'); lucide.createIcons(); }
+        function closeStashFormModal() { stashFormReopenAfterCat = false; document.getElementById('stashFormModal').classList.add('hidden'); }
+        async function saveStashForm(e) { e.preventDefault(); if (isReadOnlyMode) return; const id = document.getElementById('editStashId').value, name = document.getElementById('stashNameInput').value.trim(); let category = document.getElementById('stashCategoryInput').value; if (category === '__custom__') { const lbl = document.getElementById('stashCustomCategoryInput').value.trim(); if (!lbl) return; category = 'cat_' + Date.now(); state.stashCategories.push({ id: category, label: lbl }); } const unit = document.getElementById('stashUnitInput').value.trim() || 'ชิ้น', qty = Math.max(0, parseFloat(document.getElementById('stashQtyInput').value) || 0), target = Math.max(0, parseFloat(document.getElementById('stashTargetInput').value) || 0), taskId = document.getElementById('stashTaskLinkInput').value, note = document.getElementById('stashNoteInput').value.trim(), now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); if (!state.stash) state.stash = []; if (id) { const item = state.stash.find(x => x.id === id); if (item) Object.assign(item, { name, category, unit, qty, target, taskId, note, updatedAt: now }); } else state.stash.push({ id: 's_' + Date.now(), name, category, unit, qty, target, taskId, note, updatedAt: now }); await saveState(); closeStashFormModal(); renderAll(); showToast('บันทึกคลังของกลางแล้ว'); }
+        async function adjustStashQty(id, delta) { if (isReadOnlyMode) return; const item = (state.stash || []).find(x => x.id === id); if (!item) return; item.qty = Math.max(0, (Number(item.qty) || 0) + delta); await saveState(); renderStash(); renderKPIs(); }
+        function deleteStashItem(id) { if (isReadOnlyMode) return; openConfirm('ลบของกลาง', 'ต้องการลบรายการนี้ใช่หรือไม่?', async () => { state.stash = (state.stash || []).filter(x => x.id !== id); await saveState(); renderStash(); renderKPIs(); }); }
+        async function syncStashFromMembers() { if (isReadOnlyMode) return; const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); (state.stash || []).forEach(item => { if (!item.taskId) return; const t = state.masterTasks.find(x => x.id === item.taskId); if (!t) return; const s = getTaskSummary(t); if (s.totalAmount > 0) { item.qty = s.totalAmount; item.updatedAt = now; } }); await saveState(); renderStash(); renderKPIs(); showToast('ซิงค์ยอดคลังแล้ว'); }
+        function copyStashSummary() { navigator.clipboard.writeText([`📦 คลังของกลาง: ${state.projectTitle}`, '', ...(state.stash || []).map(i => `• [${getStashCategoryLabel(i.category)}] ${i.name}: ${Number(i.qty || 0).toLocaleString('th-TH')} ${i.unit || ''}`)].join('\n')).then(() => showToast('คัดลอกสรุปคลังแล้ว')); }
+        function getWeaponStatusBadge(status) { return status === 'vault' ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">อยู่ในคลัง</span>' : status === 'issued' ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">เบิกใช้งาน</span>' : status === 'review' ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">รอตรวจสอบ</span>' : '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">สูญหาย</span>'; }
+        function getOwnerName(ownerId) { if (!ownerId) return 'คลังกลาง / ไม่ระบุ'; const m = state.members.find(x => x.id === ownerId); return m ? m.name : 'ไม่พบสมาชิก'; }
+        function selectWeaponModel(model) { currentWeaponModel = model || 'all'; renderWeaponRegistry(); }
+        function setWeaponImagePreview(src) { const img = document.getElementById('weaponImagePreview'), ph = document.getElementById('weaponImagePlaceholder'), h = document.getElementById('weaponImageDataInput'); if (isSafeImageSrc(src)) { h.value = src; img.src = src; img.classList.remove('hidden'); ph.classList.add('hidden'); } else { h.value = ''; img.src = ''; img.classList.add('hidden'); ph.classList.remove('hidden'); } }
+        function clearWeaponImage() { document.getElementById('weaponImageFile').value = ''; document.getElementById('weaponImageUrlInput').value = ''; document.getElementById('weaponMediaIdInput').value = ''; document.getElementById('weaponSharedMediaSelect').value = ''; setWeaponImagePreview(''); }
+        function handleWeaponImageUrl(val) { const c = val.trim(); document.getElementById('weaponMediaIdInput').value = ''; if (!c) return setWeaponImagePreview(''); if (/^https?:\/\//i.test(c)) setWeaponImagePreview(c); }
+        function handleWeaponImageFile(e) { const file = e.target.files && e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = async () => { const c = await compressImageDataUrl(String(r.result || ''), 720, 0.78); document.getElementById('weaponImageUrlInput').value = ''; document.getElementById('weaponMediaIdInput').value = ''; setWeaponImagePreview(c); }; r.readAsDataURL(file); }
+        function openWeaponLightbox(weaponId) { const w = (state.weapons || []).find(x => x.id === weaponId); const src = getWeaponImageSrc(w); if (!w || !src) return; document.getElementById('lightboxTitle').textContent = `${w.serial} — ${w.model}`; document.getElementById('lightboxSub').textContent = `ผู้ถือครอง: ${getOwnerName(w.ownerId)}`; document.getElementById('lightboxImg').src = src; document.getElementById('weaponLightboxModal').classList.remove('hidden'); }
+        function closeWeaponLightbox() { document.getElementById('weaponLightboxModal').classList.add('hidden'); }
+        function renderWeaponRegistry() { const weapons = state.weapons || []; document.getElementById('weaponKpiTotal').textContent = weapons.length; document.getElementById('weaponKpiVault').textContent = weapons.filter(w => w.status === 'vault').length; document.getElementById('weaponKpiIssued').textContent = weapons.filter(w => w.status === 'issued').length; document.getElementById('weaponKpiAlert').textContent = weapons.filter(w => w.status === 'lost' || w.status === 'review').length; document.getElementById('sharedMediaCountLabel').textContent = (state.weaponMedia || []).length; const modelMap = {}; weapons.forEach(w => { const k = (w.model || 'ไม่ระบุรุ่น').trim(); modelMap[k] = (modelMap[k] || 0) + 1; }); const entries = Object.entries(modelMap).sort((a, b) => a[0].localeCompare(b[0], 'th', { numeric: true })); if (currentWeaponModel !== 'all' && !modelMap[currentWeaponModel]) currentWeaponModel = 'all'; document.getElementById('weaponModelFilter').innerHTML = `<option value="all">ชนิด/รุ่นทั้งหมด (${weapons.length})</option>` + entries.map(([m, c]) => `<option value="${escapeHtml(m)}" ${currentWeaponModel === m ? 'selected' : ''}>${escapeHtml(m)} (${c})</option>`).join(''); const allCls = currentWeaponModel === 'all' ? 'bg-rose-600 text-white border-rose-500' : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-slate-600'; document.getElementById('weaponModelBreakdown').innerHTML = `<button onclick="selectWeaponModel('all')" class="px-3 py-1.5 rounded-xl text-xs border ${allCls}">ทั้งหมด <strong>${weapons.length}</strong></button>` + entries.map(([m, c]) => `<button onclick="selectWeaponModel('${escapeHtml(m).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl text-xs border ${currentWeaponModel === m ? 'bg-rose-600 text-white border-rose-500' : 'bg-slate-900 text-slate-300 border-slate-800 hover:border-rose-500/50'}">${escapeHtml(m)} <strong>${c}</strong> กระบอก</button>`).join(''); const q = (document.getElementById('weaponSearchInput').value || '').trim().toLowerCase(), st = document.getElementById('weaponStatusFilter').value; const filtered = weapons.filter(w => (currentWeaponModel === 'all' || (w.model || 'ไม่ระบุรุ่น').trim() === currentWeaponModel) && (st === 'all' || w.status === st) && (!q || [w.serial, w.model, w.note, getOwnerName(w.ownerId)].join(' ').toLowerCase().includes(q))).sort((a, b) => String(a.serial || '').localeCompare(String(b.serial || ''), 'th', { numeric: true, sensitivity: 'base' })); const tbody = document.getElementById('weaponTableBody'), empty = document.getElementById('weaponEmptyState'); if (!filtered.length) { tbody.innerHTML = ''; empty.classList.remove('hidden'); return; } empty.classList.add('hidden'); tbody.innerHTML = filtered.map((w, idx) => { const src = getWeaponImageSrc(w); return `<tr class="hover:bg-slate-800/40"><td class="py-3 px-4 text-center text-xs font-bold text-slate-400">${idx + 1}</td><td class="py-2.5 px-4">${src ? `<img src="${escapeHtml(src)}" onclick="openWeaponLightbox('${w.id}')" class="w-14 h-10 rounded-lg object-cover border border-slate-700 cursor-pointer">` : `<div class="w-14 h-10 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-center text-slate-600"><i data-lucide="crosshair" class="w-4 h-4"></i></div>`}</td><td class="py-3 px-4 font-mono font-semibold text-rose-300">${escapeHtml(w.serial)}</td><td class="py-3 px-4 text-white font-medium">${escapeHtml(w.model)}</td><td class="py-3 px-4 text-slate-300">${escapeHtml(getOwnerName(w.ownerId))}</td><td class="py-3 px-4">${getWeaponStatusBadge(w.status)}</td><td class="py-3 px-4 text-slate-400 text-xs">${escapeHtml(w.note || '-')}</td><td class="edit-only py-3 px-4 text-right whitespace-nowrap"><button onclick="openEditWeaponModal('${w.id}')" class="p-1.5 text-slate-400 hover:text-indigo-400 rounded-lg"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteWeapon('${w.id}')" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`; }).join(''); lucide.createIcons(); }
+        function populateWeaponOwnerSelect(selectedId = '') { document.getElementById('weaponOwnerSelect').innerHTML = `<option value="">คลังกลาง / ไม่ระบุ</option>` + state.members.map(m => `<option value="${m.id}" ${m.id === selectedId ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join(''); }
+        function openAddWeaponModal() { if (isReadOnlyMode) return; document.getElementById('weaponFormTitle').textContent = 'ลงทะเบียนปืนใหม่'; ['editWeaponId','weaponSerialInput','weaponNoteInput'].forEach(id => document.getElementById(id).value = ''); document.getElementById('weaponModelInput').value = currentWeaponModel !== 'all' ? currentWeaponModel : ''; document.getElementById('weaponStatusInput').value = 'vault'; clearWeaponImage(); populateSharedMediaSelect(''); populateWeaponOwnerSelect(''); document.getElementById('weaponFormModal').classList.remove('hidden'); lucide.createIcons(); }
+        function openEditWeaponModal(id) { if (isReadOnlyMode) return; const w = (state.weapons || []).find(x => x.id === id); if (!w) return; document.getElementById('weaponFormTitle').textContent = 'แก้ไขทะเบียนปืน'; document.getElementById('editWeaponId').value = w.id; document.getElementById('weaponSerialInput').value = w.serial || ''; document.getElementById('weaponModelInput').value = w.model || ''; document.getElementById('weaponStatusInput').value = w.status || 'vault'; document.getElementById('weaponNoteInput').value = w.note || ''; document.getElementById('weaponMediaIdInput').value = w.mediaId || ''; const src = getWeaponImageSrc(w); document.getElementById('weaponImageUrlInput').value = /^https?:\/\//i.test(src) ? src : ''; setWeaponImagePreview(src); populateSharedMediaSelect(w.mediaId || ''); populateWeaponOwnerSelect(w.ownerId || ''); document.getElementById('weaponFormModal').classList.remove('hidden'); lucide.createIcons(); }
+        function closeWeaponFormModal() { document.getElementById('weaponFormModal').classList.add('hidden'); }
+        async function saveWeaponForm(e) { e.preventDefault(); if (isReadOnlyMode) return; const id = document.getElementById('editWeaponId').value, serial = document.getElementById('weaponSerialInput').value.trim(), model = document.getElementById('weaponModelInput').value.trim(), ownerId = document.getElementById('weaponOwnerSelect').value, status = document.getElementById('weaponStatusInput').value, note = document.getElementById('weaponNoteInput').value.trim(); let mediaId = document.getElementById('weaponMediaIdInput').value; const urlVal = document.getElementById('weaponImageUrlInput').value.trim(), dataVal = document.getElementById('weaponImageDataInput').value.trim(); let image = ''; if (isSafeImageSrc(urlVal)) { image = urlVal; mediaId = ''; } else if (isSafeImageSrc(dataVal) && !mediaId) { if (!state.weaponMedia) state.weaponMedia = []; mediaId = 'media_' + Date.now(); state.weaponMedia.push({ id: mediaId, name: `${model} (ใช้ร่วมกัน)`, model, src: dataVal }); } const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); if (!state.weapons) state.weapons = []; if (id) { const w = state.weapons.find(x => x.id === id); if (w) Object.assign(w, { serial, model, ownerId, status, note, mediaId, image, updatedAt: now }); } else state.weapons.push({ id: 'w_' + Date.now(), serial, model, ownerId, status, note, mediaId, image, updatedAt: now }); await saveState(); closeWeaponFormModal(); renderAll(); showToast('บันทึกทะเบียนปืนแล้ว'); }
+        function deleteWeapon(id) { if (isReadOnlyMode) return; openConfirm('ลบทะเบียนปืน', 'ต้องการลบปืนกระบอกนี้ออกจากทะเบียนใช่หรือไม่?', async () => { state.weapons = (state.weapons || []).filter(x => x.id !== id); await saveState(); renderAll(); }); }
+        async function importWeaponsFromMembers() { if (isReadOnlyMode) return; if (!state.weapons) state.weapons = []; const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); let added = 0; state.members.forEach(m => { const note = ((m.tasks && m.tasks.t6 && m.tasks.t6.note) || '').trim(); if (!note) return; const match = note.match(/#[A-Za-z0-9_-]+/); const serial = match ? match[0] : `AUTO-${m.code || m.id}`; if (!state.weapons.some(w => w.serial.toLowerCase() === serial.toLowerCase())) { state.weapons.push({ id: 'w_' + Date.now() + '_' + added, serial, model: note.replace(match ? match[0] : '', '').trim() || 'ปืนจากบันทึกสมาชิก', ownerId: m.id, status: m.tasks.t6.status === 'done' ? 'issued' : 'review', note: 'ซิงค์จากงาน t6', mediaId: '', image: '', updatedAt: now }); added++; } }); await saveState(); renderAll(); showToast(`ซิงค์ปืนเพิ่ม ${added} กระบอก`); }
+        function copyWeaponsSummary() { const weapons = [...(state.weapons || [])].sort((a, b) => String(a.serial || '').localeCompare(String(b.serial || ''), 'th', { numeric: true, sensitivity: 'base' })); navigator.clipboard.writeText([`🔫 ทะเบียนปืนกลุ่ม: ${state.projectTitle} (รวม ${weapons.length} กระบอก)`, '', ...weapons.map((w, i) => `${i + 1}. ${w.serial} | ${w.model} | ผู้ถือ: ${getOwnerName(w.ownerId)}`)].join('\n')).then(() => showToast('คัดลอกสรุปทะเบียนปืนแล้ว')); }
+        function setFilter(filter) { currentFilter = filter; document.querySelectorAll('.filter-btn').forEach(btn => { btn.className = btn.dataset.filter === filter ? 'filter-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-indigo-600 text-white' : 'filter-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700'; }); renderMembers(); }
+        function renderMembers() { const grid = document.getElementById('membersGrid'), empty = document.getElementById('emptyState'), q = document.getElementById('searchInput').value.trim().toLowerCase(); const filtered = state.members.filter(m => { const s = getMemberStats(m); if (currentFilter !== 'all' && s.status !== currentFilter) return false; if (!q) return true; return [m.name, m.role, m.code, m.contact, ...s.allTasks.map(t => t.data.note)].join(' ').toLowerCase().includes(q); }); if (!filtered.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); lucide.createIcons(); return; } empty.classList.add('hidden'); grid.innerHTML = filtered.map(m => { const s = getMemberStats(m), badge = s.status === 'completed' ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">ส่งครบแล้ว</span>' : s.status === 'partial' ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">ส่งบางส่วน</span>' : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">ยังไม่ส่ง</span>'; return `<div onclick="openMemberDetailModal('${m.id}')" class="bg-slate-900/80 backdrop-blur rounded-2xl border border-slate-800 hover:border-indigo-500/50 p-4 cursor-pointer transition-all hover:-translate-y-0.5 flex flex-col gap-3"><div class="flex items-start justify-between gap-3"><div class="min-w-0"><h3 class="text-sm font-bold text-white truncate">${escapeHtml(m.name)}</h3><p class="text-[11px] text-slate-400 truncate">${escapeHtml(m.role || 'สมาชิก')} ${m.code ? '• ' + escapeHtml(m.code) : ''}</p></div>${badge}</div><div><div class="flex items-center justify-between text-[11px] mb-1"><span class="text-slate-400">ส่งแล้ว ${s.done}/${s.total} รายการ</span><span class="font-bold ${s.percent === 100 ? 'text-emerald-400' : 'text-indigo-400'}">${s.percent}%</span></div><div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden"><div class="${s.percent === 100 ? 'bg-emerald-400' : 'bg-gradient-to-r from-indigo-500 to-emerald-400'} h-1.5 rounded-full" style="width: ${s.percent}%"></div></div></div></div>`; }).join(''); lucide.createIcons(); }
+        function renderTaskSummary() { document.getElementById('taskSummaryGrid').innerHTML = state.masterTasks.map(task => { const s = getTaskSummary(task), pct = s.total ? Math.round((s.done / s.total) * 100) : 0; return `<div onclick="openTaskDetailModal('${task.id}')" class="bg-slate-900/80 backdrop-blur rounded-2xl border border-slate-800 hover:border-indigo-500/60 p-4 cursor-pointer flex flex-col gap-3"><div class="flex items-start justify-between gap-2"><div><h3 class="text-sm font-bold text-white">${escapeHtml(task.title)}</h3><p class="text-[11px] text-slate-400">ส่งแล้ว ${s.done}/${s.total} คน • ค้าง ${s.pending}</p></div><span class="px-2.5 py-1 rounded-xl text-xs font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">${s.totalAmount.toLocaleString('th-TH')}</span></div><div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden"><div class="bg-gradient-to-r from-indigo-500 to-emerald-400 h-2 rounded-full" style="width: ${pct}%"></div></div></div>`; }).join(''); }
+        function openTaskDetailModal(taskId) { activeTaskId = taskId; const t = state.masterTasks.find(x => x.id === taskId); if (!t) return; const s = getTaskSummary(t); document.getElementById('taskDetailTitle').textContent = t.title; document.getElementById('taskDetailSubtitle').textContent = `ยอดรวม: ${s.totalAmount.toLocaleString('th-TH')}`; document.getElementById('taskDetailCopyBtn').onclick = () => copySingleTaskSummary(taskId); document.getElementById('taskDetailBody').innerHTML = s.entries.map(e => `<div onclick="closeTaskDetailModal(); openMemberDetailModal('${e.member.id}');" class="flex items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-xl p-3 cursor-pointer"><div class="min-w-0"><div class="text-sm font-semibold text-white truncate">${escapeHtml(e.member.name)}</div><div class="text-xs text-slate-400 truncate">${escapeHtml(e.note || 'ไม่มีหมายเหตุ')}</div></div><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-800 text-slate-300">${e.status}</span></div>`).join(''); document.getElementById('taskDetailModal').classList.remove('hidden'); }
+        function closeTaskDetailModal() { document.getElementById('taskDetailModal').classList.add('hidden'); activeTaskId = null; }
+        function copySingleTaskSummary(taskId) { const t = state.masterTasks.find(x => x.id === taskId); if (!t) return; const s = getTaskSummary(t); navigator.clipboard.writeText([`📦 สรุปงาน: ${t.title}`, `ยอดรวม: ${s.totalAmount.toLocaleString('th-TH')}`].join('\n')).then(() => showToast('คัดลอกแล้ว')); }
+        function copyAllTasksSummary() { navigator.clipboard.writeText([`📊 สรุปยอดรวมทุกงาน: ${state.projectTitle}`, ...state.masterTasks.map(t => `• ${t.title}: ${getTaskSummary(t).totalAmount.toLocaleString('th-TH')}`)].join('\n')).then(() => showToast('คัดลอกแล้ว')); }
+        function openMemberDetailModal(memberId) { activeMemberId = memberId; renderMemberDetail(); document.getElementById('memberDetailModal').classList.remove('hidden'); lucide.createIcons(); }
+        function closeMemberDetailModal() { document.getElementById('memberDetailModal').classList.add('hidden'); activeMemberId = null; }
+        function renderMemberDetail() { const m = state.members.find(x => x.id === activeMemberId); if (!m) return; const s = getMemberStats(m); const dis = isReadOnlyMode ? 'disabled' : ''; document.getElementById('detailName').textContent = m.name; document.getElementById('detailMeta').textContent = `${m.role || 'สมาชิก'} • ${m.code || '-'} • ${m.contact || '-'}`; document.getElementById('detailProgressText').textContent = `${s.done}/${s.total} รายการ (${s.percent}%)`; document.getElementById('detailProgressBar').style.width = `${s.percent}%`; document.getElementById('detailTaskList').innerHTML = s.allTasks.map(t => `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5"><div class="flex items-center justify-between gap-2"><span class="text-sm font-semibold text-white truncate">${escapeHtml(t.title)}</span><select ${dis} onchange="updateTaskStatus('${t.id}', ${t.isPersonal}, this.value)" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border bg-slate-950 text-slate-200 border-slate-700 disabled:opacity-70"><option value="pending" ${t.data.status === 'pending' ? 'selected' : ''}>ยังไม่ส่ง</option><option value="review" ${t.data.status === 'review' ? 'selected' : ''}>รอตรวจสอบ</option><option value="done" ${t.data.status === 'done' ? 'selected' : ''}>ส่งแล้ว</option></select></div><input ${dis} type="text" value="${escapeHtml(t.data.note)}" onchange="updateTaskNote('${t.id}', ${t.isPersonal}, this.value)" placeholder="หมายเหตุ..." class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-200 disabled:opacity-70"></div>`).join(''); }
+        async function updateTaskStatus(taskId, isPersonal, status) { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); if (isPersonal) { const t = m.personalTasks.find(x => x.id === taskId); if (t) { t.status = status; t.updatedAt = now; } } else { if (!m.tasks) m.tasks = {}; m.tasks[taskId] = { ...(m.tasks[taskId] || { note: '' }), status, updatedAt: now }; } await saveState(); renderMemberDetail(); renderAll(); }
+        async function updateTaskNote(taskId, isPersonal, note) { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); if (isPersonal) { const t = m.personalTasks.find(x => x.id === taskId); if (t) { t.note = note; t.updatedAt = now; } } else { if (!m.tasks) m.tasks = {}; m.tasks[taskId] = { ...(m.tasks[taskId] || { status: 'pending' }), note, updatedAt: now }; } await saveState(); renderMemberDetail(); renderAll(); }
+        async function markAllTasksDoneForMember() { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; if (!m.tasks) m.tasks = {}; const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); state.masterTasks.forEach(t => { m.tasks[t.id] = { ...(m.tasks[t.id] || { note: '' }), status: 'done', updatedAt: now }; }); await saveState(); renderMemberDetail(); renderAll(); }
+        async function clearAllTasksForMember() { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; if (!m.tasks) m.tasks = {}; state.masterTasks.forEach(t => { m.tasks[t.id] = { ...(m.tasks[t.id] || { note: '' }), status: 'pending', updatedAt: '' }; }); await saveState(); renderMemberDetail(); renderAll(); }
+        async function addTaskFromMemberDetail(e) { e.preventDefault(); if (isReadOnlyMode) return; const inp = document.getElementById('newPersonalTaskInput'), scope = document.getElementById('newPersonalTaskScope').value, title = inp.value.trim(); if (!title) return; if (scope === 'global') state.masterTasks.push({ id: 't_' + Date.now(), title }); else { const m = state.members.find(x => x.id === activeMemberId); if (!m) return; if (!m.personalTasks) m.personalTasks = []; m.personalTasks.push({ id: 'p_' + Date.now(), title, status: 'pending', note: '', updatedAt: '' }); } inp.value = ''; await saveState(); renderMemberDetail(); renderAll(); }
+        function openMasterChecklistModal() { if (isReadOnlyMode) return; renderMasterTasksList(); document.getElementById('masterChecklistModal').classList.remove('hidden'); }
+        function closeMasterChecklistModal() { document.getElementById('masterChecklistModal').classList.add('hidden'); }
+        function renderMasterTasksList() { document.getElementById('masterTasksList').innerHTML = state.masterTasks.map((t, i) => `<div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-xl p-2.5"><span class="w-6 text-center text-xs font-bold text-slate-500">${i + 1}</span><input type="text" value="${escapeHtml(t.title)}" onchange="editMasterTask('${t.id}', this.value)" class="flex-1 bg-transparent text-sm text-white"><button onclick="deleteMasterTask('${t.id}')" class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`).join(''); lucide.createIcons(); }
+        async function addMasterTask(e) { e.preventDefault(); if (isReadOnlyMode) return; const inp = document.getElementById('newMasterTaskInput'); if (!inp.value.trim()) return; state.masterTasks.push({ id: 't_' + Date.now(), title: inp.value.trim() }); inp.value = ''; await saveState(); renderMasterTasksList(); renderAll(); }
+        async function editMasterTask(id, title) { if (isReadOnlyMode) return; const t = state.masterTasks.find(x => x.id === id); if (t && title.trim()) { t.title = title.trim(); await saveState(); renderAll(); } }
+        async function deleteMasterTask(id) { if (isReadOnlyMode) return; state.masterTasks = state.masterTasks.filter(x => x.id !== id); await saveState(); renderMasterTasksList(); renderAll(); }
+        function openAddMemberModal() { if (isReadOnlyMode) return; document.getElementById('memberFormTitle').textContent = 'เพิ่มสมาชิกใหม่'; ['editMemberId','memberNameInput','memberRoleInput','memberCodeInput','memberContactInput'].forEach(id => document.getElementById(id).value = ''); document.getElementById('memberFormModal').classList.remove('hidden'); }
+        function openEditMemberInfoModal() { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; document.getElementById('memberFormTitle').textContent = 'แก้ไขข้อมูลสมาชิก'; document.getElementById('editMemberId').value = m.id; document.getElementById('memberNameInput').value = m.name || ''; document.getElementById('memberRoleInput').value = m.role || ''; document.getElementById('memberCodeInput').value = m.code || ''; document.getElementById('memberContactInput').value = m.contact || ''; document.getElementById('memberFormModal').classList.remove('hidden'); }
+        function closeMemberFormModal() { document.getElementById('memberFormModal').classList.add('hidden'); }
+        async function saveMemberForm(e) { e.preventDefault(); if (isReadOnlyMode) return; const id = document.getElementById('editMemberId').value, name = document.getElementById('memberNameInput').value.trim(), role = document.getElementById('memberRoleInput').value.trim(), code = document.getElementById('memberCodeInput').value.trim(), contact = document.getElementById('memberContactInput').value.trim(); if (!name) return; if (id) { const m = state.members.find(x => x.id === id); if (m) Object.assign(m, { name, role, code, contact }); } else state.members.push({ id: 'm_' + Date.now(), name, role, code, contact, tasks: {}, personalTasks: [] }); await saveState(); closeMemberFormModal(); if (activeMemberId) renderMemberDetail(); renderAll(); }
+        function deleteCurrentMember() { if (isReadOnlyMode) return; openConfirm('ลบสมาชิก', 'ต้องการลบสมาชิกนี้ใช่หรือไม่?', async () => { state.members = state.members.filter(x => x.id !== activeMemberId); await saveState(); closeMemberDetailModal(); renderAll(); }); }
+        function openEditProjectModal() { if (isReadOnlyMode) return; document.getElementById('projectTitleInput').value = state.projectTitle; document.getElementById('gangLogoFile').value = ''; document.getElementById('gangLogoUrlInput').value = /^https?:\/\//i.test(state.gangLogo || '') ? state.gangLogo : ''; setGangLogoPreview(state.gangLogo || ''); document.getElementById('editProjectModal').classList.remove('hidden'); lucide.createIcons(); }
+        function closeEditProjectModal() { document.getElementById('editProjectModal').classList.add('hidden'); }
+        async function saveProjectTitle(e) { e.preventDefault(); if (isReadOnlyMode) return; const v = document.getElementById('projectTitleInput').value.trim(), urlVal = document.getElementById('gangLogoUrlInput').value.trim(), dataVal = document.getElementById('gangLogoDataInput').value.trim(), logo = isSafeImageSrc(urlVal) ? urlVal : (isSafeImageSrc(dataVal) ? dataVal : ''); if (v) { state.projectTitle = v; state.gangLogo = logo; await saveState(); renderAll(); showToast('บันทึกชื่อแก๊งและโลโก้แล้ว'); } closeEditProjectModal(); }
+        function toggleExportMenu() { document.getElementById('exportMenu').classList.toggle('hidden'); }
+        function copyPendingSummary() { navigator.clipboard.writeText([`📢 สรุปงานค้างส่ง: ${state.projectTitle}`, ...state.members.map(m => ({ m, s: getMemberStats(m) })).filter(x => x.s.missing.length).map(({ m, s }) => `• ${m.name} (ขาด ${s.missing.length})`)].join('\n')).then(() => showToast('คัดลอกแล้ว')); }
+        function exportCSV() { const rows = state.members.map(m => { const s = getMemberStats(m); return [m.name, m.role, m.code, s.status].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','); }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'gang-tracker-v7.5.csv'; a.click(); }
+        function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'snapshot.json'; a.click(); }
+        function closeImportModeModal() { pendingImportSnapshot = null; document.getElementById('importModeModal').classList.add('hidden'); }
+        async function applyPendingImport(mode) { if (isReadOnlyMode || !pendingImportSnapshot) return; const inc = pendingImportSnapshot; if (mode === 'replace') state = inc; else state = deduplicateWeaponMedia({ ...inc, projectTitle: inc.projectTitle || state.projectTitle, gangLogo: inc.gangLogo || state.gangLogo || '', masterTasks: mergeById(inc.masterTasks, state.masterTasks), members: mergeById(inc.members, state.members), stashCategories: mergeById(inc.stashCategories, state.stashCategories), stash: mergeById(inc.stash, state.stash), weaponMedia: mergeById(inc.weaponMedia, state.weaponMedia), weapons: mergeById(inc.weapons, state.weapons) }); currentWeaponModel = 'all'; await saveState(); closeImportModeModal(); renderAll(); showToast('นำเข้าข้อมูลเรียบร้อย'); }
+        function importJSONFile(e) { if (isReadOnlyMode) return; const file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file) return; const r = new FileReader(); r.onload = () => { try { const parsed = JSON.parse(String(r.result || '')); if (!parsed || !Array.isArray(parsed.masterTasks) || !Array.isArray(parsed.members)) return showToast('ไฟล์ JSON ไม่ตรงรูปแบบ'); pendingImportSnapshot = normalizeSnapshot(parsed, createDefaultState()); document.getElementById('importModeSummary').textContent = `สมาชิก ${pendingImportSnapshot.members.length} คน • คลังรูปใช้ร่วมกัน ${pendingImportSnapshot.weaponMedia.length} รูป • ปืน ${pendingImportSnapshot.weapons.length} กระบอก`; document.getElementById('importModeModal').classList.remove('hidden'); } catch (_) { showToast('อ่านไฟล์ JSON ไม่ได้'); } }; r.readAsText(file); }
+        function confirmResetData() { if (isReadOnlyMode) return; openConfirm('รีเซ็ตข้อมูล', 'ต้องการรีเซ็ตเป็นข้อมูลตัวอย่างใช่หรือไม่?', async () => { state = createDefaultState(); currentWeaponModel = 'all'; await saveState(); renderAll(); }); }
+        function openConfirm(title, msg, cb) { document.getElementById('confirmTitle').textContent = title; document.getElementById('confirmMessage').textContent = msg; confirmCallback = cb; document.getElementById('confirmModal').classList.remove('hidden'); }
+        function closeConfirmModal() { document.getElementById('confirmModal').classList.add('hidden'); confirmCallback = null; }
+        document.getElementById('confirmOkBtn').onclick = () => { if (confirmCallback) confirmCallback(); closeConfirmModal(); };
+        function showToast(msg) { const c = document.getElementById('toastContainer'), el = document.createElement('div'); el.className = 'toast-enter pointer-events-auto px-4 py-2.5 rounded-xl bg-slate-900 border border-indigo-500/40 text-white text-xs font-medium shadow-xl flex items-center gap-2'; el.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i><span>${escapeHtml(msg)}</span>`; c.appendChild(el); lucide.createIcons(); setTimeout(() => el.remove(), 2600); }
+        document.addEventListener('click', (e) => { const menu = document.getElementById('exportMenu'), btn = document.getElementById('exportBtn'); if (!menu.contains(e.target) && !btn.contains(e.target)) menu.classList.add('hidden'); });
+        (async function init() { await loadState(); renderAll(); })();
+    </script>
+</body>
+</html>
