@@ -683,6 +683,39 @@
       "status": "vault",
       "note": "[ พี่เบนซ์ ]",
       "updatedAt": "30/12/69 10:47"
+    },
+    {
+      "id": "w_1798642849487",
+      "serial": "1798574789-2733",
+      "model": "Schofield",
+      "ownerId": "",
+      "status": "vault",
+      "note": "[ ชนะต่อยมวยมา ]",
+      "mediaId": "media_schofield_0",
+      "image": "",
+      "updatedAt": "30/12/69 22:00"
+    },
+    {
+      "id": "w_1798642883839",
+      "serial": "1797116850-7769",
+      "model": "Schofield",
+      "ownerId": "",
+      "status": "vault",
+      "note": "[ ชนะต่อยมวยมา ]",
+      "mediaId": "media_schofield_0",
+      "image": "",
+      "updatedAt": "30/12/69 22:01"
+    },
+    {
+      "id": "w_1798643002531",
+      "serial": "1798642975-7543",
+      "model": "Schofield",
+      "ownerId": "m_1798602801924",
+      "status": "issued",
+      "note": "[ ชิน ]",
+      "mediaId": "media_schofield_0",
+      "image": "",
+      "updatedAt": "30/12/69 22:03"
     }
   ]
 }
