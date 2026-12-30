@@ -113,6 +113,11 @@
           "status": "pending",
           "note": "2000",
           "updatedAt": "30/12/69 17:05"
+        },
+        "t_1798638077097": {
+          "note": "",
+          "status": "done",
+          "updatedAt": "30/12/69 22:07"
         }
       },
       "personalTasks": []
@@ -229,7 +234,13 @@
       "code": "",
       "contact": "",
       "colorIdx": 5,
-      "tasks": {},
+      "tasks": {
+        "t_1798638077097": {
+          "note": "",
+          "status": "done",
+          "updatedAt": "30/12/69 22:07"
+        }
+      },
       "personalTasks": []
     },
     {
@@ -239,7 +250,13 @@
       "code": "",
       "contact": "",
       "colorIdx": 0,
-      "tasks": {},
+      "tasks": {
+        "t_1798638077097": {
+          "note": "",
+          "status": "done",
+          "updatedAt": "30/12/69 22:07"
+        }
+      },
       "personalTasks": []
     },
     {
@@ -249,7 +266,13 @@
       "code": "",
       "contact": "",
       "colorIdx": 1,
-      "tasks": {},
+      "tasks": {
+        "t_1798638077097": {
+          "note": "",
+          "status": "done",
+          "updatedAt": "30/12/69 22:07"
+        }
+      },
       "personalTasks": []
     },
     {
@@ -259,7 +282,13 @@
       "code": "",
       "contact": "",
       "colorIdx": 2,
-      "tasks": {},
+      "tasks": {
+        "t_1798638077097": {
+          "note": "",
+          "status": "done",
+          "updatedAt": "30/12/69 22:07"
+        }
+      },
       "personalTasks": []
     },
     {
@@ -348,17 +377,6 @@
       "taskId": "",
       "note": "",
       "updatedAt": "30/12/69 12:11"
-    },
-    {
-      "id": "s_1798627446458",
-      "name": "test",
-      "category": "money",
-      "unit": "ชิ้น",
-      "qty": 0,
-      "target": 0,
-      "taskId": "",
-      "note": "",
-      "updatedAt": "30/12/69 17:44"
     }
   ],
   "weaponMedia": [
@@ -685,36 +703,36 @@
       "updatedAt": "30/12/69 10:47"
     },
     {
+      "mediaId": "media_schofield_0",
+      "image": "",
       "id": "w_1798642849487",
       "serial": "1798574789-2733",
       "model": "Schofield",
       "ownerId": "",
       "status": "vault",
       "note": "[ ชนะต่อยมวยมา ]",
-      "mediaId": "media_schofield_0",
-      "image": "",
       "updatedAt": "30/12/69 22:00"
     },
     {
+      "mediaId": "media_schofield_0",
+      "image": "",
       "id": "w_1798642883839",
       "serial": "1797116850-7769",
       "model": "Schofield",
       "ownerId": "",
       "status": "vault",
       "note": "[ ชนะต่อยมวยมา ]",
-      "mediaId": "media_schofield_0",
-      "image": "",
       "updatedAt": "30/12/69 22:01"
     },
     {
+      "mediaId": "media_schofield_0",
+      "image": "",
       "id": "w_1798643002531",
       "serial": "1798642975-7543",
       "model": "Schofield",
       "ownerId": "m_1798602801924",
       "status": "issued",
       "note": "[ ชิน ]",
-      "mediaId": "media_schofield_0",
-      "image": "",
       "updatedAt": "30/12/69 22:03"
     }
   ]
