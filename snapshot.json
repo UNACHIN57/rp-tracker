@@ -3,16 +3,8 @@
   "gangLogo": "https://s.showimg.link/Ad439juSo2p9.webp",
   "masterTasks": [
     {
-      "id": "t_money",
-      "title": "ส่งเงิน"
-    },
-    {
-      "id": "t_mine",
-      "title": "งานเหมือง"
-    },
-    {
-      "id": "t_wood",
-      "title": "งานไม้"
+      "id": "t_1798638077097",
+      "title": "แร่ 20"
     }
   ],
   "members": [
@@ -25,19 +17,19 @@
       "color": "bg-gradient-to-br from-indigo-500 to-blue-600",
       "tasks": {
         "t_money": {
-          "status": "done",
+          "status": "pending",
           "note": "5,000",
-          "updatedAt": "30/12/69 17:38"
+          "updatedAt": "30/12/69 18:02"
         },
         "t_mine": {
-          "status": "done",
-          "note": "เหล็ก 100 / ทองแดง 50",
-          "updatedAt": "30/12/69 17:38"
+          "status": "pending",
+          "note": "เศษแร่ 20",
+          "updatedAt": "30/12/69 20:37"
         },
         "t_wood": {
-          "status": "done",
+          "status": "pending",
           "note": "ไม้แปรรูป 80 ชิ้น",
-          "updatedAt": "30/12/69 17:39"
+          "updatedAt": "30/12/69 18:02"
         },
         "t_food": {
           "status": "pending",
@@ -132,7 +124,13 @@
       "code": "",
       "contact": "",
       "colorIdx": 4,
-      "tasks": {},
+      "tasks": {
+        "t_1798638077097": {
+          "note": "",
+          "status": "done",
+          "updatedAt": "30/12/69 20:58"
+        }
+      },
       "personalTasks": []
     },
     {
@@ -152,7 +150,13 @@
       "code": "",
       "contact": "",
       "colorIdx": 0,
-      "tasks": {},
+      "tasks": {
+        "t_1798638077097": {
+          "note": "",
+          "status": "done",
+          "updatedAt": "30/12/69 20:58"
+        }
+      },
       "personalTasks": []
     },
     {
@@ -188,7 +192,13 @@
       "code": "",
       "contact": "",
       "colorIdx": 3,
-      "tasks": {},
+      "tasks": {
+        "t_1798638077097": {
+          "note": "",
+          "status": "done",
+          "updatedAt": "30/12/69 20:58"
+        }
+      },
       "personalTasks": []
     },
     {
@@ -203,6 +213,11 @@
           "note": "",
           "status": "pending",
           "updatedAt": "30/12/69 17:04"
+        },
+        "t_1798638077097": {
+          "note": "",
+          "status": "done",
+          "updatedAt": "30/12/69 20:58"
         }
       },
       "personalTasks": []

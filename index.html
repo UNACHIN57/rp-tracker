@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ติดตามงาน Framingo (RP Tracker v7.8)</title>
+    <title>ติดตามงาน Framingo (RP Tracker v7.9)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -328,7 +328,7 @@
     </main>
 
     <footer class="py-4 text-center text-xs text-slate-500 border-t border-slate-800/70 bg-slate-950/50">
-        บันทึกข้อมูลอัตโนมัติใน IndexedDB (v7.8 + รองรับ ?view=readonly&amp;feed= / ?fb=) &bull; พื้นที่กว้างกว่า LocalStorage มาก
+        บันทึกข้อมูลอัตโนมัติใน IndexedDB (v7.9 + รองรับ ?view=readonly&amp;feed= / ?fb=) &bull; พื้นที่กว้างกว่า LocalStorage มาก
     </footer>
 
     <!-- Modals -->
@@ -423,11 +423,22 @@
                     <div class="edit-only flex items-center gap-2 shrink-0"><button onclick="markAllTasksDoneForMember()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">ติ๊กส่งครบทั้งหมด</button><button onclick="clearAllTasksForMember()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">ล้างสถานะ</button></div>
                 </div>
                 <div class="p-4 sm:p-6 overflow-y-auto space-y-3 flex-1 bg-slate-950/40" id="detailTaskList"></div>
-                <div class="edit-only px-5 sm:px-6 py-4 border-t border-slate-800 bg-slate-900">
+                <div class="edit-only px-5 sm:px-6 py-4 border-t border-slate-800 bg-slate-900 space-y-2.5">
                     <form onsubmit="addTaskFromMemberDetail(event)" class="flex flex-col sm:flex-row gap-2">
-                        <input type="text" id="newPersonalTaskInput" placeholder="เพิ่มรายการเฉพาะบุคคล..." required class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
-                        <div class="flex gap-2"><select id="newPersonalTaskScope" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200"><option value="personal">เฉพาะคนนี้</option><option value="global">เพิ่มให้ทุกคน</option></select><button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500">+ เพิ่ม</button></div>
+                        <input type="text" id="newPersonalTaskInput" placeholder="เพิ่มเควส / รายการ..." required class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                        <div class="flex gap-2"><select id="newPersonalTaskScope" onchange="toggleNewTaskSyncOptions()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200"><option value="personal">เฉพาะคนนี้</option><option value="global">เพิ่มให้ทุกคน (งานหลัก)</option></select><button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500">+ เพิ่ม</button></div>
                     </form>
+                    <div id="newTaskSyncOptions" class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 bg-slate-950/60 border border-slate-800/80 rounded-xl px-3 py-2">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                            <input type="checkbox" id="syncTaskStatusToAll" class="rounded border-slate-600 bg-slate-900 text-emerald-500 focus:ring-emerald-500">
+                            <span>ให้สถานะ/การส่งเควสเหมือนทุกคนด้วย</span>
+                        </label>
+                        <select id="newTaskInitialStatus" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200">
+                            <option value="done">ส่งแล้ว (ทุกคน)</option>
+                            <option value="review">รอตรวจสอบ (ทุกคน)</option>
+                            <option value="pending">ยังไม่ส่ง (ทุกคน)</option>
+                        </select>
+                    </div>
                 </div>
             </div>
         </div>
@@ -944,7 +955,7 @@
         function closeTaskDetailModal() { document.getElementById('taskDetailModal').classList.add('hidden'); activeTaskId = null; }
         function copySingleTaskSummary(taskId) { const t = state.masterTasks.find(x => x.id === taskId); if (!t) return; const s = getTaskSummary(t); navigator.clipboard.writeText([`📦 สรุปงาน: ${t.title}`, `ยอดรวม: ${s.totalAmount.toLocaleString('th-TH')}`].join('\n')).then(() => showToast('คัดลอกแล้ว')); }
         function copyAllTasksSummary() { navigator.clipboard.writeText([`📊 สรุปยอดรวมทุกงาน: ${state.projectTitle}`, ...state.masterTasks.map(t => `• ${t.title}: ${getTaskSummary(t).totalAmount.toLocaleString('th-TH')}`)].join('\n')).then(() => showToast('คัดลอกแล้ว')); }
-        function openMemberDetailModal(memberId) { activeMemberId = memberId; renderMemberDetail(); document.getElementById('memberDetailModal').classList.remove('hidden'); lucide.createIcons(); }
+        function openMemberDetailModal(memberId) { activeMemberId = memberId; renderMemberDetail(); toggleNewTaskSyncOptions(); document.getElementById('memberDetailModal').classList.remove('hidden'); lucide.createIcons(); }
         function closeMemberDetailModal() { document.getElementById('memberDetailModal').classList.add('hidden'); activeMemberId = null; }
         function renderMemberDetail() {
             const m = state.members.find(x => x.id === activeMemberId);
@@ -989,7 +1000,52 @@
         async function updateTaskNote(taskId, isPersonal, note) { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); if (isPersonal) { const t = m.personalTasks.find(x => x.id === taskId); if (t) { t.note = note; t.updatedAt = now; } } else { if (!m.tasks) m.tasks = {}; m.tasks[taskId] = { ...(m.tasks[taskId] || { status: 'pending' }), note, updatedAt: now }; } await saveState(); renderMemberDetail(); renderAll(); }
         async function markAllTasksDoneForMember() { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; if (!m.tasks) m.tasks = {}; const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); state.masterTasks.forEach(t => { m.tasks[t.id] = { ...(m.tasks[t.id] || { note: '' }), status: 'done', updatedAt: now }; }); await saveState(); renderMemberDetail(); renderAll(); }
         async function clearAllTasksForMember() { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; if (!m.tasks) m.tasks = {}; state.masterTasks.forEach(t => { m.tasks[t.id] = { ...(m.tasks[t.id] || { note: '' }), status: 'pending', updatedAt: '' }; }); await saveState(); renderMemberDetail(); renderAll(); }
-        async function addTaskFromMemberDetail(e) { e.preventDefault(); if (isReadOnlyMode) return; const inp = document.getElementById('newPersonalTaskInput'), scope = document.getElementById('newPersonalTaskScope').value, title = inp.value.trim(); if (!title) return; if (scope === 'global') state.masterTasks.push({ id: 't_' + Date.now(), title }); else { const m = state.members.find(x => x.id === activeMemberId); if (!m) return; if (!m.personalTasks) m.personalTasks = []; m.personalTasks.push({ id: 'p_' + Date.now(), title, status: 'pending', note: '', updatedAt: '' }); } inp.value = ''; await saveState(); renderMemberDetail(); renderAll(); }
+        function toggleNewTaskSyncOptions() {
+            const scope = document.getElementById('newPersonalTaskScope')?.value;
+            const box = document.getElementById('newTaskSyncOptions');
+            const chk = document.getElementById('syncTaskStatusToAll');
+            if (!box || !chk) return;
+            if (scope === 'global') {
+                box.classList.remove('opacity-50');
+                chk.disabled = false;
+            } else {
+                chk.checked = false;
+                chk.disabled = true;
+                box.classList.add('opacity-50');
+            }
+        }
+        async function addTaskFromMemberDetail(e) {
+            e.preventDefault();
+            if (isReadOnlyMode) return;
+            const inp = document.getElementById('newPersonalTaskInput');
+            const scope = document.getElementById('newPersonalTaskScope').value;
+            const syncAll = Boolean(document.getElementById('syncTaskStatusToAll')?.checked);
+            const initStatus = document.getElementById('newTaskInitialStatus')?.value || 'done';
+            const title = inp.value.trim();
+            if (!title) return;
+            const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
+            if (scope === 'global') {
+                const taskId = 't_' + Date.now();
+                state.masterTasks.push({ id: taskId, title });
+                if (syncAll) {
+                    state.members.forEach(mem => {
+                        if (!mem.tasks) mem.tasks = {};
+                        mem.tasks[taskId] = { status: initStatus, note: initStatus === 'done' ? 'ส่งพร้อมกัน' : '', updatedAt: now };
+                    });
+                }
+            } else {
+                const m = state.members.find(x => x.id === activeMemberId);
+                if (!m) return;
+                if (!m.personalTasks) m.personalTasks = [];
+                m.personalTasks.push({ id: 'p_' + Date.now(), title, status: 'pending', note: '', updatedAt: '' });
+            }
+            inp.value = '';
+            if (document.getElementById('syncTaskStatusToAll')) document.getElementById('syncTaskStatusToAll').checked = false;
+            await saveState();
+            renderMemberDetail();
+            renderAll();
+            showToast(scope === 'global' && syncAll ? 'เพิ่มเควสและตั้งสถานะให้ทุกคนแล้ว' : 'เพิ่มเควสเรียบร้อย');
+        }
         function openMasterChecklistModal() { if (isReadOnlyMode) return; renderMasterTasksList(); document.getElementById('masterChecklistModal').classList.remove('hidden'); }
         function closeMasterChecklistModal() { document.getElementById('masterChecklistModal').classList.add('hidden'); }
         function renderMasterTasksList() { document.getElementById('masterTasksList').innerHTML = state.masterTasks.map((t, i) => { const theme = getTaskTheme(t); return `<div class="flex items-center gap-2 ${theme.card} rounded-xl p-2.5"><span class="w-2.5 h-2.5 rounded-full ${theme.dot} shrink-0"></span><span class="w-5 text-center text-xs font-bold text-slate-400">${i + 1}</span><input type="text" value="${escapeHtml(t.title)}" onchange="editMasterTask('${t.id}', this.value)" class="flex-1 bg-transparent text-sm font-medium ${theme.title} focus:outline-none"><button onclick="deleteMasterTask('${t.id}')" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`; }).join(''); lucide.createIcons(); }
@@ -1006,7 +1062,7 @@
         async function saveProjectTitle(e) { e.preventDefault(); if (isReadOnlyMode) return; const v = document.getElementById('projectTitleInput').value.trim(), urlVal = document.getElementById('gangLogoUrlInput').value.trim(), dataVal = document.getElementById('gangLogoDataInput').value.trim(), logo = isSafeImageSrc(urlVal) ? urlVal : (isSafeImageSrc(dataVal) ? dataVal : ''); if (v) { state.projectTitle = v; state.gangLogo = logo; await saveState(); renderAll(); showToast('บันทึกชื่อแก๊งและโลโก้แล้ว'); } closeEditProjectModal(); }
         function toggleExportMenu() { document.getElementById('exportMenu').classList.toggle('hidden'); }
         function copyPendingSummary() { navigator.clipboard.writeText([`📢 สรุปงานค้างส่ง: ${state.projectTitle}`, ...state.members.map(m => ({ m, s: getMemberStats(m) })).filter(x => x.s.missing.length).map(({ m, s }) => `• ${m.name} (ขาด ${s.missing.length})`)].join('\n')).then(() => showToast('คัดลอกแล้ว')); }
-        function exportCSV() { const rows = state.members.map(m => { const s = getMemberStats(m); return [m.name, m.role, m.code, s.status].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','); }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'gang-tracker-v7.8.csv'; a.click(); }
+        function exportCSV() { const rows = state.members.map(m => { const s = getMemberStats(m); return [m.name, m.role, m.code, s.status].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','); }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'gang-tracker-v7.9.csv'; a.click(); }
         function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'snapshot.json'; a.click(); }
         function closeImportModeModal() { pendingImportSnapshot = null; document.getElementById('importModeModal').classList.add('hidden'); }
         async function applyPendingImport(mode) { if (isReadOnlyMode || !pendingImportSnapshot) return; const inc = pendingImportSnapshot; if (mode === 'replace') state = inc; else state = deduplicateWeaponMedia({ ...inc, projectTitle: inc.projectTitle || state.projectTitle, gangLogo: inc.gangLogo || state.gangLogo || '', masterTasks: mergeById(inc.masterTasks, state.masterTasks), members: mergeById(inc.members, state.members), stashCategories: mergeById(inc.stashCategories, state.stashCategories), stash: mergeById(inc.stash, state.stash), weaponMedia: mergeById(inc.weaponMedia, state.weaponMedia), weapons: mergeById(inc.weapons, state.weapons) }); currentWeaponModel = 'all'; await saveState(); closeImportModeModal(); renderAll(); showToast('นำเข้าข้อมูลเรียบร้อย'); }
