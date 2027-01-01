@@ -320,7 +320,8 @@
             </div>
         </section>
 
-        <section id="membersSection">
+        <section id="membersSection" class="space-y-3">
+            <div id="questFilterBar" class="flex flex-wrap items-center gap-2 bg-slate-900/60 border border-slate-800/80 rounded-2xl p-2.5"></div>
             <div id="membersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             <div id="emptyState" class="hidden bg-slate-900/60 rounded-2xl border border-dashed border-slate-700 p-12 text-center">
                 <div class="w-14 h-14 rounded-2xl bg-slate-800 text-slate-500 flex items-center justify-center mx-auto mb-3"><i data-lucide="users-round" class="w-7 h-7"></i></div>
@@ -503,9 +504,31 @@
     <div id="masterChecklistModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
         <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeMasterChecklistModal()"></div>
         <div class="flex min-h-full items-center justify-center p-4">
-            <div class="relative w-full max-w-xl bg-slate-900 rounded-3xl shadow-2xl border border-slate-700/80 overflow-hidden fade-in flex flex-col max-h-[85vh]">
+            <div class="relative w-full max-w-2xl bg-slate-900 rounded-3xl shadow-2xl border border-slate-700/80 overflow-hidden fade-in flex flex-col max-h-[85vh]">
                 <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60"><h2 class="text-base font-bold text-white">จัดการรายการงานกลาง (Master Checklist)</h2><button onclick="closeMasterChecklistModal()" class="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button></div>
-                <div class="px-6 py-4 border-b border-slate-800 bg-slate-900"><form onsubmit="addMasterTask(event)" class="flex gap-2"><input type="text" id="newMasterTaskInput" placeholder="เพิ่มงานหลักใหม่..." required class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"><button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500">+ เพิ่มงาน</button></form></div>
+                <div class="px-6 py-4 border-b border-slate-800 bg-slate-900">
+                    <form onsubmit="addMasterTask(event)" class="space-y-2">
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="newMasterTaskInput" placeholder="ชื่อเควส / งานหลักใหม่..." required class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                            <select id="newMasterTaskDuePreset" onchange="toggleCustomDueInput('new')" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200">
+                                <option value="">ไม่กำหนดเวลา</option>
+                                <option value="6h">อีก 6 ชม.</option>
+                                <option value="12h">อีก 12 ชม.</option>
+                                <option value="1d" selected>ครบ 1 วัน (24 ชม.)</option>
+                                <option value="3d">ครบ 3 วัน</option>
+                                <option value="7d">ครบ 7 วัน</option>
+                                <option value="custom">เลือกวัน-เวลาเอง...</option>
+                            </select>
+                            <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shrink-0">+ เพิ่มเควส</button>
+                        </div>
+                        <div id="newMasterTaskCustomDueWrap" class="hidden flex flex-wrap items-center gap-2 text-xs text-slate-300">
+                            <span>กำหนดเอง (dd/mm/yy):</span>
+                            <input type="text" id="newMasterTaskDueText" inputmode="numeric" maxlength="10" placeholder="dd/mm/yy เช่น 05/01/27" oninput="syncDueFromDMYText(this, 'newMasterTaskDuePreview', 'newMasterTaskDueInput')" class="w-44 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-slate-200 placeholder-slate-500">
+                            <input type="hidden" id="newMasterTaskDueInput">
+                            <span id="newMasterTaskDuePreview" class="font-mono text-sky-300"></span>
+                        </div>
+                    </form>
+                </div>
                 <div id="masterTasksList" class="p-6 overflow-y-auto space-y-2.5 flex-1 bg-slate-950/40"></div>
             </div>
         </div>
@@ -691,7 +714,7 @@
         }
 
         let state = { projectTitle: 'เทพรักษา', gangLogo: '', rolePresets: ['ผู้ใหญ่บ้าน', 'ผู้ช่วยผู้ใหญ่บ้าน', 'ครอบครัว'], masterTasks: [], members: [], stashCategories: [], stash: [], weaponMedia: [], weapons: [] };
-        let currentFilter = 'all', currentView = 'members', currentWeaponModel = 'all', activeMemberId = null, activeTaskId = null, confirmCallback = null, stashFormReopenAfterCat = false, roleModalReopenMemberForm = false, pendingImportSnapshot = null, pendingSharedMediaImage = '', idbReady = null;
+        let currentFilter = 'all', currentView = 'members', currentWeaponModel = 'all', activeMemberId = null, activeTaskId = null, activeFocusTaskId = 'all', confirmCallback = null, stashFormReopenAfterCat = false, roleModalReopenMemberForm = false, pendingImportSnapshot = null, pendingSharedMediaImage = '', idbReady = null;
 
         function openIDB() { if (idbReady) return idbReady; idbReady = new Promise((r) => { if (!('indexedDB' in window)) return r(null); const req = indexedDB.open(IDB_NAME, 1); req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE); }; req.onsuccess = () => r(req.result); req.onerror = () => r(null); }); return idbReady; }
         async function readIDBState() { const db = await openIDB(); if (!db) return null; return new Promise((r) => { try { const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(IDB_RECORD_KEY); req.onsuccess = () => r(req.result || null); req.onerror = () => r(null); } catch (_) { r(null); } }); }
@@ -808,7 +831,10 @@
             });
             const rolesFromMembers = normalizedMembers.flatMap(m => (m && Array.isArray(m.roles)) ? m.roles : []);
             const mergedRoles = Array.from(new Set([...(Array.isArray(parsed.rolePresets) ? parsed.rolePresets : ['ผู้ใหญ่บ้าน', 'ผู้ช่วยผู้ใหญ่บ้าน', 'ครอบครัว']), ...rolesFromMembers]));
-            return deduplicateWeaponMedia({ projectTitle: parsed.projectTitle || fallback.projectTitle, gangLogo: isSafeImageSrc(parsed.gangLogo) ? parsed.gangLogo : (fallback.gangLogo || ''), rolePresets: mergedRoles, masterTasks: Array.isArray(parsed.masterTasks) && parsed.masterTasks.length ? parsed.masterTasks : fallback.masterTasks, members: normalizedMembers, stashCategories: cats, stash: stashItems, weaponMedia: Array.isArray(parsed.weaponMedia) ? parsed.weaponMedia : [], weapons: Array.isArray(parsed.weapons) ? parsed.weapons.map(w => ({ mediaId: '', image: '', ...w })) : [] });
+            return deduplicateWeaponMedia({ projectTitle: parsed.projectTitle || fallback.projectTitle, gangLogo: isSafeImageSrc(parsed.gangLogo) ? parsed.gangLogo : (fallback.gangLogo || ''), rolePresets: mergedRoles, masterTasks: (Array.isArray(parsed.masterTasks) && parsed.masterTasks.length ? parsed.masterTasks : fallback.masterTasks).map(t => ({
+                ...t,
+                subTasks: Array.isArray(t.subTasks) ? t.subTasks : []
+            })), members: normalizedMembers, stashCategories: cats, stash: stashItems, weaponMedia: Array.isArray(parsed.weaponMedia) ? parsed.weaponMedia : [], weapons: Array.isArray(parsed.weapons) ? parsed.weapons.map(w => ({ mediaId: '', image: '', ...w })) : [] });
         }
         function collectLocalStorageSnapshots() {
             const keys = new Set([STORAGE_KEY, ...LEGACY_KEYS]);
@@ -897,8 +923,145 @@
         async function renameStashCategory(catId, newLabel) { if (isReadOnlyMode) return; const cat = (state.stashCategories || []).find(c => c.id === catId); if (cat && newLabel.trim()) { cat.label = newLabel.trim(); await saveState(); populateStashCategorySelects(); renderStash(); renderKPIs(); } }
         function deleteStashCategory(catId) { if (isReadOnlyMode) return; if ((state.stashCategories || []).length <= 1) return showToast('ต้องมีอย่างน้อย 1 หมวดหมู่'); openConfirm('ลบหมวดหมู่', 'ต้องการลบหมวดหมู่นี้ใช่หรือไม่?', async () => { state.stashCategories = state.stashCategories.filter(c => c.id !== catId); const fb = state.stashCategories[0].id; (state.stash || []).forEach(item => { if (item.category === catId) item.category = fb; }); await saveState(); populateStashCategorySelects(fb); renderStashCategoryList(); renderStash(); renderKPIs(); }); }
         function switchView(view) { currentView = view; document.getElementById('memberToolbarSection').classList.toggle('hidden', view !== 'members'); document.getElementById('membersSection').classList.toggle('hidden', view !== 'members'); document.getElementById('taskSummarySection').classList.toggle('hidden', view !== 'tasks'); document.getElementById('stashSection').classList.toggle('hidden', view !== 'stash'); document.getElementById('weaponRegistrySection').classList.toggle('hidden', view !== 'weapons'); const idle = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-colors whitespace-nowrap'; document.getElementById('viewTabMembers').className = view === 'members' ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white whitespace-nowrap' : idle; document.getElementById('viewTabTasks').className = view === 'tasks' ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white whitespace-nowrap' : idle; document.getElementById('viewTabStash').className = view === 'stash' ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500 text-slate-950 whitespace-nowrap' : idle; document.getElementById('viewTabWeapons').className = view === 'weapons' ? 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-rose-600 text-white whitespace-nowrap' : idle; renderAll(); }
-        function getMemberStats(m) { const allTasks = [...state.masterTasks.map(t => ({ id: t.id, title: t.title, isPersonal: false, data: (m.tasks && m.tasks[t.id]) || { status: 'pending', note: '', updatedAt: '' } })), ...(m.personalTasks || []).map(t => ({ id: t.id, title: t.title, isPersonal: true, data: { status: t.status || 'pending', note: t.note || '', updatedAt: t.updatedAt || '' } }))]; const total = allTasks.length, done = allTasks.filter(t => t.data.status === 'done').length, review = allTasks.filter(t => t.data.status === 'review').length, missing = allTasks.filter(t => t.data.status !== 'done'), status = total > 0 && done === total ? 'completed' : (done > 0 || review > 0 ? 'partial' : 'pending'); return { total, done, review, missing, status, percent: total ? Math.round((done / total) * 100) : 0, allTasks }; }
-        function getTaskSummary(task) { let done = 0, review = 0, pending = 0, totalAmount = 0; const entries = state.members.map(m => { const data = (m.tasks && m.tasks[task.id]) || { status: 'pending', note: '', updatedAt: '' }; if (data.status === 'done') done++; else if (data.status === 'review') review++; else pending++; const amount = parseNoteAmount(data.note); if (data.status !== 'pending') totalAmount += amount; return { member: m, status: data.status || 'pending', note: data.note || '', updatedAt: data.updatedAt || '', amount }; }); return { task, done, review, pending, total: state.members.length, totalAmount, entries }; }
+        function formatDateTimeDMY(value) {
+            const d = value instanceof Date ? value : new Date(value);
+            if (Number.isNaN(d.getTime())) return '';
+            const pad = n => String(n).padStart(2, '0');
+            return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+        }
+        function formatDueBadge(dueDate) {
+            if (!dueDate) return '';
+            const d = new Date(dueDate);
+            if (Number.isNaN(d.getTime())) return '';
+            const now = new Date();
+            const diffMs = d.getTime() - now.getTime();
+            const diffHrs = Math.round(diffMs / 3600000);
+            const dateText = formatDateTimeDMY(d);
+            if (diffMs < 0) return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0">เลยกำหนด • ${dateText}</span>`;
+            if (diffHrs <= 24) return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">เหลือ ${Math.max(1, diffHrs)} ชม. • ${dateText}</span>`;
+            const days = Math.ceil(diffHrs / 24);
+            return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30 shrink-0">อีก ${days} วัน • ${dateText}</span>`;
+        }
+        function setFocusTask(taskId) {
+            activeFocusTaskId = (taskId && taskId !== 'all' && state.masterTasks.some(t => t.id === taskId)) ? taskId : 'all';
+            renderAll();
+        }
+        function renderQuestFilterBar() {
+            const bar = document.getElementById('questFilterBar');
+            if (!bar) return;
+            if (activeFocusTaskId !== 'all' && !state.masterTasks.some(t => t.id === activeFocusTaskId)) activeFocusTaskId = 'all';
+            const allActive = activeFocusTaskId === 'all';
+            const allBtn = `<button type="button" onclick="setFocusTask('all')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${allActive ? 'bg-indigo-600 text-white border-indigo-400 shadow-lg shadow-indigo-500/20' : 'bg-slate-950/80 text-slate-300 border-slate-700 hover:border-indigo-500/50'}">ทั้งหมด (${state.masterTasks.length} เควส)</button>`;
+            const taskBtns = state.masterTasks.map(t => {
+                const theme = getTaskTheme(t);
+                const isAct = activeFocusTaskId === t.id;
+                const s = getTaskSummary(t);
+                const due = formatDueBadge(t.dueDate);
+                return `<button type="button" onclick="setFocusTask('${t.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${isAct ? `${theme.card} ring-1 ring-white/40 brightness-110` : 'bg-slate-950/80 text-slate-300 border-slate-700 hover:border-slate-500'}"><span class="w-2 h-2 rounded-full ${theme.dot} shrink-0"></span><span class="truncate max-w-[160px]">${escapeHtml(t.title)}</span><span class="text-[10px] opacity-80">${s.done}/${s.total}</span>${due}</button>`;
+            }).join('');
+            bar.innerHTML = `<span class="text-[11px] font-semibold text-slate-400 px-1.5 shrink-0">เลือกดูเควส:</span>` + allBtn + taskBtns;
+        }
+        function getTaskSubTasks(task) {
+            return (task && Array.isArray(task.subTasks)) ? task.subTasks : [];
+        }
+        function getMemberSubTaskData(member, taskId, subId) {
+            const mTasks = (member && member.tasks && member.tasks[taskId]) || {};
+            const subMap = (mTasks && mTasks.subTasks && typeof mTasks.subTasks === 'object') ? mTasks.subTasks : {};
+            return subMap[subId] || { status: 'pending', note: '', updatedAt: '' };
+        }
+        async function addMasterSubTask(taskId) {
+            if (isReadOnlyMode) return;
+            const inp = document.getElementById('newSubTaskInput_' + taskId);
+            const title = (inp && inp.value || '').trim();
+            if (!title) return;
+            const task = state.masterTasks.find(t => t.id === taskId);
+            if (!task) return;
+            if (!Array.isArray(task.subTasks)) task.subTasks = [];
+            task.subTasks.push({ id: 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), title });
+            inp.value = '';
+            await saveState();
+            renderMasterTasksList();
+            renderAll();
+            showToast('เพิ่มเควสย่อยในกลุ่มงานแล้ว');
+        }
+        async function editMasterSubTask(taskId, subId, title) {
+            if (isReadOnlyMode) return;
+            const task = state.masterTasks.find(t => t.id === taskId);
+            if (!task || !Array.isArray(task.subTasks)) return;
+            const sub = task.subTasks.find(s => s.id === subId);
+            if (sub && title.trim()) {
+                sub.title = title.trim();
+                await saveState();
+                renderAll();
+            }
+        }
+        async function deleteMasterSubTask(taskId, subId) {
+            if (isReadOnlyMode) return;
+            const task = state.masterTasks.find(t => t.id === taskId);
+            if (!task || !Array.isArray(task.subTasks)) return;
+            task.subTasks = task.subTasks.filter(s => s.id !== subId);
+            await saveState();
+            renderMasterTasksList();
+            renderAll();
+        }
+        function getMemberStats(m) {
+            const masterList = (activeFocusTaskId && activeFocusTaskId !== 'all') ? state.masterTasks.filter(t => t.id === activeFocusTaskId) : state.masterTasks;
+            const personalList = (activeFocusTaskId && activeFocusTaskId !== 'all') ? [] : (m.personalTasks || []);
+            const allTasks = [];
+            masterList.forEach(t => {
+                const subs = getTaskSubTasks(t);
+                const parentData = (m.tasks && m.tasks[t.id]) || { status: 'pending', note: '', updatedAt: '' };
+                allTasks.push({ id: t.id, title: t.title, dueDate: t.dueDate || '', isPersonal: false, subTasks: subs, data: parentData });
+            });
+            personalList.forEach(t => {
+                allTasks.push({ id: t.id, title: t.title, dueDate: t.dueDate || '', isPersonal: true, subTasks: [], data: { status: t.status || 'pending', note: t.note || '', updatedAt: t.updatedAt || '' } });
+            });
+            const units = [];
+            masterList.forEach(t => {
+                const subs = getTaskSubTasks(t);
+                if (subs.length) {
+                    subs.forEach(sub => units.push(getMemberSubTaskData(m, t.id, sub.id)));
+                } else {
+                    units.push((m.tasks && m.tasks[t.id]) || { status: 'pending', note: '', updatedAt: '' });
+                }
+            });
+            personalList.forEach(t => units.push({ status: t.status || 'pending', note: t.note || '', updatedAt: t.updatedAt || '' }));
+            const total = units.length, done = units.filter(u => u.status === 'done').length, review = units.filter(u => u.status === 'review').length, missing = units.filter(u => u.status !== 'done'), status = total > 0 && done === total ? 'completed' : (done > 0 || review > 0 ? 'partial' : 'pending');
+            return { total, done, review, missing, status, percent: total ? Math.round((done / total) * 100) : 0, allTasks };
+        }
+        function getTaskSummary(task) {
+            const subs = getTaskSubTasks(task);
+            let done = 0, review = 0, pending = 0, totalUnits = 0, totalAmount = 0;
+            const entries = state.members.map(m => {
+                const parentData = (m.tasks && m.tasks[task.id]) || { status: 'pending', note: '', updatedAt: '' };
+                let amount = 0;
+                let memberStatus = parentData.status || 'pending';
+                let noteText = parentData.note || '';
+                if (subs.length) {
+                    const subEntries = subs.map(sub => {
+                        const sd = getMemberSubTaskData(m, task.id, sub.id);
+                        const st = sd.status || 'pending';
+                        totalUnits++;
+                        if (st === 'done') done++; else if (st === 'review') review++; else pending++;
+                        const amt = parseNoteAmount(sd.note);
+                        if (st !== 'pending') amount += amt;
+                        return { sub, status: st, note: sd.note || '', amount: amt };
+                    });
+                    const subDone = subEntries.filter(x => x.status === 'done').length;
+                    const subReview = subEntries.filter(x => x.status === 'review').length;
+                    memberStatus = (subDone === subs.length) ? 'done' : ((subDone > 0 || subReview > 0) ? 'review' : 'pending');
+                    noteText = subEntries.map(x => `${x.sub.title}: ${x.note || (x.status === 'done' ? 'ส่งแล้ว' : 'ยังไม่ส่ง')}`).join(' • ');
+                    totalAmount += amount;
+                    return { member: m, status: memberStatus, note: noteText, updatedAt: parentData.updatedAt || '', amount, subEntries };
+                }
+                totalUnits++;
+                if (memberStatus === 'done') done++; else if (memberStatus === 'review') review++; else pending++;
+                amount = parseNoteAmount(noteText);
+                if (memberStatus !== 'pending') totalAmount += amount;
+                return { member: m, status: memberStatus, note: noteText, updatedAt: parentData.updatedAt || '', amount, subEntries: [] };
+            });
+            return { task, done, review, pending, total: totalUnits, memberCount: state.members.length, totalAmount, entries };
+        }
         function renderAll() { document.getElementById('projectTitleDisplay').textContent = state.projectTitle; document.getElementById('masterBtnLabel').textContent = `จัดการงานหลัก (${state.masterTasks.length} รายการ)`; document.getElementById('sharedMediaCountLabel').textContent = (state.weaponMedia || []).length; renderGangLogoHeader(); populateStashCategorySelects(); renderKPIs(); if (currentView === 'tasks') renderTaskSummary(); else if (currentView === 'stash') renderStash(); else if (currentView === 'weapons') renderWeaponRegistry(); else renderMembers(); lucide.createIcons(); }
         function getStashStatus(item) { const qty = Number(item.qty) || 0, target = Number(item.target) || 0; if (qty <= 0) return 'empty'; if (target > 0 && qty < target) return 'low'; return 'ok'; }
         function renderStash() { const items = state.stash || []; let ok = 0, low = 0, emptyCount = 0; items.forEach(i => { const st = getStashStatus(i); if (st === 'ok') ok++; else if (st === 'low') low++; else emptyCount++; }); document.getElementById('stashKpiTotal').textContent = items.length; document.getElementById('stashKpiOk').textContent = ok; document.getElementById('stashKpiLow').textContent = low; document.getElementById('stashKpiEmpty').textContent = emptyCount; const q = (document.getElementById('stashSearchInput').value || '').trim().toLowerCase(), cat = document.getElementById('stashCategoryFilter').value; const filtered = items.filter(i => (cat === 'all' || i.category === cat) && (!q || [i.name, i.note, getStashCategoryLabel(i.category)].join(' ').toLowerCase().includes(q))); const tbody = document.getElementById('stashTableBody'), emptyEl = document.getElementById('stashEmptyState'); if (!filtered.length) { tbody.innerHTML = ''; emptyEl.classList.remove('hidden'); return; } emptyEl.classList.add('hidden'); tbody.innerHTML = filtered.map(item => { const st = getStashStatus(item), badge = st === 'ok' ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">พอใช้</span>' : st === 'low' ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">ใกล้หมด</span>' : '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">ขาดแคลน</span>'; const step = item.category === 'money' ? 5000 : 1; const linkedTask = item.taskId ? state.masterTasks.find(t => t.id === item.taskId) : null; const linkedTheme = linkedTask ? getTaskTheme(linkedTask) : null; return `<tr class="hover:bg-slate-800/40"><td class="py-3 px-4 font-semibold text-white"><div class="flex items-center gap-2">${linkedTheme ? `<span class="w-2 h-2 rounded-full ${linkedTheme.dot} shrink-0"></span>` : ''}<span>${escapeHtml(item.name)}</span></div></td><td class="py-3 px-4 text-xs text-slate-300">${escapeHtml(getStashCategoryLabel(item.category))}</td><td class="py-3 px-4 font-mono text-amber-300 font-semibold">${Number(item.qty || 0).toLocaleString('th-TH')} ${escapeHtml(item.unit || '')}</td><td class="py-3 px-4">${badge}</td><td class="py-3 px-4 text-xs text-slate-400">${escapeHtml(item.note || '-')}${linkedTask ? ` <span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] border ${linkedTheme.badge}">${escapeHtml(linkedTask.title)}</span>` : ''}</td><td class="edit-only py-3 px-4 text-right whitespace-nowrap"><button onclick="adjustStashQty('${item.id}', -${step})" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-rose-300 text-xs font-bold mr-1">-${step.toLocaleString('th-TH')}</button><button onclick="adjustStashQty('${item.id}', ${step})" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500/20 text-emerald-300 text-xs font-bold mr-2">+${step.toLocaleString('th-TH')}</button><button onclick="openEditStashModal('${item.id}')" class="p-1.5 text-slate-400 hover:text-indigo-400 rounded-lg"><i data-lucide="pencil" class="w-4 h-4"></i></button><button onclick="deleteStashItem('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></td></tr>`; }).join(''); lucide.createIcons(); }
@@ -987,6 +1150,7 @@
         }
         function renderMembers() {
             populateRoleFilterSelect();
+            renderQuestFilterBar();
             const grid = document.getElementById('membersGrid'), empty = document.getElementById('emptyState'), q = document.getElementById('searchInput').value.trim().toLowerCase();
             const roleFilter = document.getElementById('roleFilterSelect')?.value || 'all';
             const filtered = state.members.filter(m => {
@@ -1025,7 +1189,7 @@
                 const theme = getTaskTheme(task);
                 return `<div onclick="openTaskDetailModal('${task.id}')" class="${theme.card} backdrop-blur rounded-2xl hover:brightness-110 p-4 cursor-pointer flex flex-col gap-3 transition-all">
                     <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-start gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full ${theme.dot} mt-1.5 shrink-0"></span><div class="min-w-0"><h3 class="text-sm font-bold ${theme.title} truncate">${escapeHtml(task.title)}</h3><p class="text-[11px] text-slate-400">ส่งแล้ว ${s.done}/${s.total} คน • ค้าง ${s.pending}</p></div></div>
+                        <div class="flex items-start gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full ${theme.dot} mt-1.5 shrink-0"></span><div class="min-w-0 space-y-1"><h3 class="text-sm font-bold ${theme.title} truncate">${escapeHtml(task.title)}</h3><p class="text-[11px] text-slate-400">ส่งแล้ว ${s.done}/${s.total} คน • ค้าง ${s.pending}</p>${formatDueBadge(task.dueDate)}</div></div>
                         <span class="px-2.5 py-1 rounded-xl text-xs font-bold border ${theme.badge} shrink-0">${s.totalAmount.toLocaleString('th-TH')}</span>
                     </div>
                     <div class="w-full bg-slate-900/80 rounded-full h-2 overflow-hidden"><div class="${theme.dot} h-2 rounded-full transition-all duration-300" style="width: ${pct}%"></div></div>
@@ -1038,11 +1202,26 @@
             if (!t) return;
             const s = getTaskSummary(t);
             const theme = getTaskTheme(t);
+            const statusRank = { pending: 0, review: 1, done: 2 };
+            const statusLabel = { pending: 'ยังไม่ส่ง', review: 'รอตรวจสอบ', done: 'ส่งแล้ว' };
+            const sortedEntries = [...s.entries].sort((a, b) => {
+                const ra = statusRank[a.status] ?? 0;
+                const rb = statusRank[b.status] ?? 0;
+                if (ra !== rb) return ra - rb;
+                return String(a.member.name || '').localeCompare(String(b.member.name || ''), 'th');
+            });
             document.getElementById('taskDetailTitle').innerHTML = `<span class="inline-flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${theme.dot}"></span><span class="${theme.title}">${escapeHtml(t.title)}</span></span>`;
-            document.getElementById('taskDetailSubtitle').textContent = `ยอดรวม: ${s.totalAmount.toLocaleString('th-TH')}`;
+            document.getElementById('taskDetailSubtitle').textContent = `ยอดรวม: ${s.totalAmount.toLocaleString('th-TH')} • ค้างส่ง ${s.pending} • รอตรวจ ${s.review} • ส่งแล้ว ${s.done}`;
             document.getElementById('taskDetailCopyBtn').className = `px-3 py-1.5 rounded-xl text-xs font-semibold border ${theme.badge}`;
             document.getElementById('taskDetailCopyBtn').onclick = () => copySingleTaskSummary(taskId);
-            document.getElementById('taskDetailBody').innerHTML = s.entries.map(e => `<div onclick="closeTaskDetailModal(); openMemberDetailModal('${e.member.id}');" class="${theme.card} rounded-xl p-3 cursor-pointer hover:brightness-110 flex items-center justify-between gap-3 transition-all"><div class="min-w-0"><div class="text-sm font-semibold text-white truncate">${escapeHtml(e.member.name)}</div><div class="text-xs text-slate-300/80 truncate">${escapeHtml(e.note || 'ไม่มีหมายเหตุ')}</div></div><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${theme.badge} shrink-0">${e.status}</span></div>`).join('');
+            document.getElementById('taskDetailBody').innerHTML = sortedEntries.map(e => {
+                const pillCls = e.status === 'done'
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                    : e.status === 'review'
+                        ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                        : 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+                return `<div onclick="closeTaskDetailModal(); openMemberDetailModal('${e.member.id}');" class="${theme.card} rounded-xl p-3 cursor-pointer hover:brightness-110 flex items-center justify-between gap-3 transition-all"><div class="min-w-0"><div class="text-sm font-semibold text-white truncate">${escapeHtml(e.member.name)}</div><div class="text-xs text-slate-300/80 truncate">${escapeHtml(e.note || 'ไม่มีหมายเหตุ')}</div></div><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${pillCls} shrink-0">${statusLabel[e.status] || e.status}</span></div>`;
+            }).join('');
             document.getElementById('taskDetailModal').classList.remove('hidden');
         }
         function closeTaskDetailModal() { document.getElementById('taskDetailModal').classList.add('hidden'); activeTaskId = null; }
@@ -1075,24 +1254,104 @@
             bar.style.width = `${s.percent}%`;
             document.getElementById('detailTaskList').innerHTML = s.allTasks.map(t => {
                 const theme = getTaskTheme(t);
+                const subs = Array.isArray(t.subTasks) ? t.subTasks : [];
+                const subDoneCount = subs.filter(sub => getMemberSubTaskData(m, t.id, sub.id).status === 'done').length;
+                const subHtml = subs.length ? `<div class="space-y-2 pl-3 border-l-2 border-white/15">
+                    ${subs.map(sub => {
+                        const sd = getMemberSubTaskData(m, t.id, sub.id);
+                        const st = sd.status || 'pending';
+                        const subStyle = st === 'done'
+                            ? {
+                                card: 'bg-emerald-950/55 border-emerald-400/70 border-l-4 border-l-emerald-400 shadow-[0_0_16px_rgba(16,185,129,0.22)]',
+                                title: 'text-emerald-200 line-through decoration-emerald-400/60',
+                                select: 'bg-emerald-950/90 text-emerald-200 border-emerald-400/60',
+                                input: 'bg-emerald-950/60 border-emerald-500/35 text-emerald-100 placeholder-emerald-400/50'
+                            }
+                            : st === 'review'
+                                ? {
+                                    card: 'bg-amber-950/45 border-amber-400/60 border-l-4 border-l-amber-400',
+                                    title: 'text-amber-200',
+                                    select: 'bg-amber-950/90 text-amber-200 border-amber-400/60',
+                                    input: 'bg-amber-950/50 border-amber-500/30 text-amber-100 placeholder-amber-400/50'
+                                }
+                                : {
+                                    card: 'bg-slate-950/75 border-slate-800/90',
+                                    title: 'text-slate-100',
+                                    select: 'bg-slate-900 text-slate-100 border-slate-700',
+                                    input: 'bg-slate-900 border-slate-800 text-slate-200 placeholder-slate-500'
+                                };
+                        return `<div class="${subStyle.card} border rounded-xl p-2.5 space-y-1.5 transition-all">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold ${subStyle.title} truncate">${st === 'done' ? '✓ ' : ''}${escapeHtml(sub.title)}</span>
+                                <select ${dis} onchange="updateSubTaskStatus('${t.id}', '${sub.id}', this.value)" class="px-2 py-1 rounded-lg text-[11px] font-semibold border ${subStyle.select} disabled:opacity-70">
+                                    <option value="pending" ${st === 'pending' ? 'selected' : ''}>ยังไม่ส่ง</option>
+                                    <option value="review" ${st === 'review' ? 'selected' : ''}>รอตรวจสอบ</option>
+                                    <option value="done" ${st === 'done' ? 'selected' : ''}>ส่งแล้ว</option>
+                                </select>
+                            </div>
+                            <input ${dis} type="text" value="${escapeHtml(sd.note || '')}" onchange="updateSubTaskNote('${t.id}', '${sub.id}', this.value)" placeholder="หมายเหตุเควสย่อย..." class="w-full px-2.5 py-1 rounded-lg border ${subStyle.input} text-xs disabled:opacity-70">
+                        </div>`;
+                    }).join('')}
+                </div>` : '';
                 return `<div class="${theme.card} rounded-2xl p-3.5 space-y-2.5 transition-colors">
                     <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 min-w-0"><span class="w-2.5 h-2.5 rounded-full ${theme.dot} shrink-0"></span><span class="text-sm font-semibold ${theme.title} truncate">${escapeHtml(t.title)}</span>${t.isPersonal ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium border ${theme.badge} shrink-0">เฉพาะบุคคล</span>` : ''}</div>
-                        <select ${dis} onchange="updateTaskStatus('${t.id}', ${t.isPersonal}, this.value)" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border bg-slate-950/90 text-slate-100 border-slate-700 disabled:opacity-70">
+                        <div class="flex items-center gap-2 min-w-0 flex-wrap"><span class="w-2.5 h-2.5 rounded-full ${theme.dot} shrink-0"></span><span class="text-sm font-semibold ${theme.title} truncate">${escapeHtml(t.title)}</span>${subs.length ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${theme.badge}">${subDoneCount}/${subs.length} เควสย่อย</span>` : ''}${formatDueBadge(t.dueDate)}${t.isPersonal ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-medium border ${theme.badge} shrink-0">เฉพาะบุคคล</span>` : ''}</div>
+                        ${subs.length ? '' : `<select ${dis} onchange="updateTaskStatus('${t.id}', ${t.isPersonal}, this.value)" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border bg-slate-950/90 text-slate-100 border-slate-700 disabled:opacity-70">
                             <option value="pending" ${t.data.status === 'pending' ? 'selected' : ''}>ยังไม่ส่ง</option>
                             <option value="review" ${t.data.status === 'review' ? 'selected' : ''}>รอตรวจสอบ</option>
                             <option value="done" ${t.data.status === 'done' ? 'selected' : ''}>ส่งแล้ว</option>
-                        </select>
+                        </select>`}
                     </div>
-                    <input ${dis} type="text" value="${escapeHtml(t.data.note)}" onchange="updateTaskNote('${t.id}', ${t.isPersonal}, this.value)" placeholder="หมายเหตุ..." class="w-full px-3 py-1.5 rounded-xl bg-slate-950/85 border border-slate-800 ${theme.input} focus:outline-none text-xs text-slate-200 disabled:opacity-70">
+                    ${subHtml}
+                    ${subs.length ? '' : `<input ${dis} type="text" value="${escapeHtml(t.data.note)}" onchange="updateTaskNote('${t.id}', ${t.isPersonal}, this.value)" placeholder="หมายเหตุ..." class="w-full px-3 py-1.5 rounded-xl bg-slate-950/85 border border-slate-800 ${theme.input} focus:outline-none text-xs text-slate-200 disabled:opacity-70">`}
                 </div>`;
             }).join('');
             lucide.createIcons();
         }
+        async function updateSubTaskStatus(taskId, subId, status) {
+            if (isReadOnlyMode) return;
+            const m = state.members.find(x => x.id === activeMemberId);
+            if (!m) return;
+            const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
+            if (!m.tasks) m.tasks = {};
+            if (!m.tasks[taskId]) m.tasks[taskId] = { status: 'pending', note: '', updatedAt: now, subTasks: {} };
+            if (!m.tasks[taskId].subTasks) m.tasks[taskId].subTasks = {};
+            m.tasks[taskId].subTasks[subId] = { ...(m.tasks[taskId].subTasks[subId] || { note: '' }), status, updatedAt: now };
+            m.tasks[taskId].updatedAt = now;
+            await saveState();
+            renderMemberDetail();
+            renderAll();
+        }
+        async function updateSubTaskNote(taskId, subId, note) {
+            if (isReadOnlyMode) return;
+            const m = state.members.find(x => x.id === activeMemberId);
+            if (!m) return;
+            const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
+            if (!m.tasks) m.tasks = {};
+            if (!m.tasks[taskId]) m.tasks[taskId] = { status: 'pending', note: '', updatedAt: now, subTasks: {} };
+            if (!m.tasks[taskId].subTasks) m.tasks[taskId].subTasks = {};
+            m.tasks[taskId].subTasks[subId] = { ...(m.tasks[taskId].subTasks[subId] || { status: 'pending' }), note, updatedAt: now };
+            m.tasks[taskId].updatedAt = now;
+            await saveState();
+            renderMemberDetail();
+            renderAll();
+        }
         async function updateTaskStatus(taskId, isPersonal, status) { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); if (isPersonal) { const t = m.personalTasks.find(x => x.id === taskId); if (t) { t.status = status; t.updatedAt = now; } } else { if (!m.tasks) m.tasks = {}; m.tasks[taskId] = { ...(m.tasks[taskId] || { note: '' }), status, updatedAt: now }; } await saveState(); renderMemberDetail(); renderAll(); }
         async function updateTaskNote(taskId, isPersonal, note) { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); if (isPersonal) { const t = m.personalTasks.find(x => x.id === taskId); if (t) { t.note = note; t.updatedAt = now; } } else { if (!m.tasks) m.tasks = {}; m.tasks[taskId] = { ...(m.tasks[taskId] || { status: 'pending' }), note, updatedAt: now }; } await saveState(); renderMemberDetail(); renderAll(); }
-        async function markAllTasksDoneForMember() { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; if (!m.tasks) m.tasks = {}; const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); state.masterTasks.forEach(t => { m.tasks[t.id] = { ...(m.tasks[t.id] || { note: '' }), status: 'done', updatedAt: now }; }); await saveState(); renderMemberDetail(); renderAll(); }
-        async function clearAllTasksForMember() { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; if (!m.tasks) m.tasks = {}; state.masterTasks.forEach(t => { m.tasks[t.id] = { ...(m.tasks[t.id] || { note: '' }), status: 'pending', updatedAt: '' }; }); await saveState(); renderMemberDetail(); renderAll(); }
+        async function markAllTasksDoneForMember() { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; if (!m.tasks) m.tasks = {}; const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); state.masterTasks.forEach(t => {
+                const prev = m.tasks[t.id] || { note: '', subTasks: {} };
+                const subs = getTaskSubTasks(t);
+                const subMap = { ...(prev.subTasks || {}) };
+                subs.forEach(sub => { subMap[sub.id] = { ...(subMap[sub.id] || { note: '' }), status: 'done', updatedAt: now }; });
+                m.tasks[t.id] = { ...prev, status: 'done', updatedAt: now, subTasks: subMap };
+            }); await saveState(); renderMemberDetail(); renderAll(); }
+        async function clearAllTasksForMember() { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; if (!m.tasks) m.tasks = {}; state.masterTasks.forEach(t => {
+                const prev = m.tasks[t.id] || { note: '', subTasks: {} };
+                const subs = getTaskSubTasks(t);
+                const subMap = { ...(prev.subTasks || {}) };
+                subs.forEach(sub => { subMap[sub.id] = { ...(subMap[sub.id] || { note: '' }), status: 'pending', updatedAt: '' }; });
+                m.tasks[t.id] = { ...prev, status: 'pending', updatedAt: '', subTasks: subMap };
+            }); await saveState(); renderMemberDetail(); renderAll(); }
         function toggleNewTaskSyncOptions() {
             const scope = document.getElementById('newPersonalTaskScope')?.value;
             const box = document.getElementById('newTaskSyncOptions');
@@ -1141,9 +1400,155 @@
         }
         function openMasterChecklistModal() { if (isReadOnlyMode) return; renderMasterTasksList(); document.getElementById('masterChecklistModal').classList.remove('hidden'); }
         function closeMasterChecklistModal() { document.getElementById('masterChecklistModal').classList.add('hidden'); }
-        function renderMasterTasksList() { document.getElementById('masterTasksList').innerHTML = state.masterTasks.map((t, i) => { const theme = getTaskTheme(t); return `<div class="flex items-center gap-2 ${theme.card} rounded-xl p-2.5"><span class="w-2.5 h-2.5 rounded-full ${theme.dot} shrink-0"></span><span class="w-5 text-center text-xs font-bold text-slate-400">${i + 1}</span><input type="text" value="${escapeHtml(t.title)}" onchange="editMasterTask('${t.id}', this.value)" class="flex-1 bg-transparent text-sm font-medium ${theme.title} focus:outline-none"><button onclick="deleteMasterTask('${t.id}')" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`; }).join(''); lucide.createIcons(); }
-        async function addMasterTask(e) { e.preventDefault(); if (isReadOnlyMode) return; const inp = document.getElementById('newMasterTaskInput'); if (!inp.value.trim()) return; state.masterTasks.push({ id: 't_' + Date.now(), title: inp.value.trim() }); inp.value = ''; await saveState(); renderMasterTasksList(); renderAll(); }
+        function parseDMYInput(raw) {
+            const s = String(raw || '').trim();
+            if (!s) return { value: '', valid: true };
+            const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2}|\d{4})$/);
+            if (!m) return { value: '', valid: false };
+            const day = parseInt(m[1], 10);
+            const month = parseInt(m[2], 10);
+            let year = parseInt(m[3], 10);
+            if (m[3].length === 2) year += year >= 70 ? 1900 : 2000;
+            const d = new Date(year, month - 1, day, 23, 59);
+            if (d.getFullYear() !== year || d.getMonth() !== month - 1 || d.getDate() !== day) {
+                return { value: '', valid: false };
+            }
+            const pad = n => String(n).padStart(2, '0');
+            return { value: `${year}-${pad(month)}-${pad(day)}T23:59`, valid: true };
+        }
+        function isoToDMYShort(isoOrVal) {
+            if (!isoOrVal) return '';
+            const d = new Date(isoOrVal);
+            if (Number.isNaN(d.getTime())) return '';
+            const pad = n => String(n).padStart(2, '0');
+            const yy = String(d.getFullYear()).slice(-2);
+            return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${yy}`;
+        }
+        function syncDueFromDMYText(textInp, previewId, hiddenId) {
+            const parsed = parseDMYInput(textInp.value);
+            const prev = document.getElementById(previewId);
+            const hid = hiddenId ? document.getElementById(hiddenId) : null;
+            if (!textInp.value.trim()) {
+                if (hid) hid.value = '';
+                if (prev) prev.textContent = '';
+                textInp.classList.remove('border-rose-500');
+                return '';
+            }
+            if (!parsed.valid) {
+                textInp.classList.add('border-rose-500');
+                if (prev) prev.textContent = 'รูปแบบไม่ถูกต้อง (ใช้ dd/mm/yy)';
+                return null;
+            }
+            textInp.classList.remove('border-rose-500');
+            if (hid) hid.value = parsed.value;
+            if (prev) prev.textContent = `→ ${isoToDMYShort(parsed.value)}`;
+            return parsed.value;
+        }
+        function computeDueFromPreset(preset) {
+            if (!preset || preset === 'custom') return '';
+            const now = new Date();
+            const map = { '6h': 6 * 3600000, '12h': 12 * 3600000, '1d': 86400000, '3d': 3 * 86400000, '7d': 7 * 86400000 };
+            const add = map[preset];
+            if (!add) return '';
+            const target = new Date(now.getTime() + add);
+            const pad = n => String(n).padStart(2, '0');
+            return `${target.getFullYear()}-${pad(target.getMonth() + 1)}-${pad(target.getDate())}T${pad(target.getHours())}:${pad(target.getMinutes())}`;
+        }
+        function updateDuePreview(inputOrId, previewId) {
+            const inp = typeof inputOrId === 'string' ? document.getElementById(inputOrId) : inputOrId;
+            const prev = document.getElementById(previewId);
+            if (!inp || !prev) return;
+            prev.textContent = inp.value ? formatDateTimeDMY(inp.value) : '';
+        }
+        function toggleCustomDueInput(mode, taskId = '') {
+            if (mode === 'new') {
+                const sel = document.getElementById('newMasterTaskDuePreset');
+                const wrap = document.getElementById('newMasterTaskCustomDueWrap');
+                if (sel && wrap) wrap.classList.toggle('hidden', sel.value !== 'custom');
+            } else if (taskId) {
+                const wrap = document.getElementById('customDueWrap_' + taskId);
+                if (wrap) wrap.classList.toggle('hidden');
+            }
+        }
+        async function applyQuickDue(taskId, preset) {
+            if (isReadOnlyMode) return;
+            const dueDate = preset === 'clear' ? '' : computeDueFromPreset(preset);
+            await editMasterTaskDue(taskId, dueDate);
+        }
+        function renderMasterTasksList() {
+            document.getElementById('masterTasksList').innerHTML = state.masterTasks.map((t, i) => {
+                const theme = getTaskTheme(t);
+                const s = getTaskSummary(t);
+                const dueBadge = formatDueBadge(t.dueDate);
+                return `<div class="${theme.card} rounded-xl p-3 space-y-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full ${theme.dot} shrink-0"></span>
+                        <span class="w-5 text-center text-xs font-bold text-slate-400">${i + 1}</span>
+                        <input type="text" value="${escapeHtml(t.title)}" onchange="editMasterTask('${t.id}', this.value)" class="flex-1 bg-transparent text-sm font-semibold ${theme.title} focus:outline-none min-w-0">
+                        <button type="button" onclick="setFocusTask('${t.id}'); closeMasterChecklistModal(); switchView('members');" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${theme.badge} hover:brightness-125 shrink-0">ดูเควสนี้ (${s.done}/${s.total})</button>
+                        <button type="button" onclick="deleteMasterTask('${t.id}')" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg shrink-0"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pl-7">
+                        <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                            <span class="text-slate-400">กำหนดส่งด่วน:</span>
+                            <button type="button" onclick="applyQuickDue('${t.id}', '1d')" class="px-2 py-0.5 rounded-md bg-slate-900/90 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-700">+1 วัน</button>
+                            <button type="button" onclick="applyQuickDue('${t.id}', '3d')" class="px-2 py-0.5 rounded-md bg-slate-900/90 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-700">+3 วัน</button>
+                            <button type="button" onclick="applyQuickDue('${t.id}', '7d')" class="px-2 py-0.5 rounded-md bg-slate-900/90 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-700">+7 วัน</button>
+                            <button type="button" onclick="toggleCustomDueInput('edit', '${t.id}')" class="px-2 py-0.5 rounded-md bg-slate-900/90 hover:bg-slate-800 text-sky-300 border border-slate-700">กำหนดเอง</button>
+                            ${t.dueDate ? `<button type="button" onclick="applyQuickDue('${t.id}', 'clear')" class="px-2 py-0.5 rounded-md text-rose-300 hover:bg-rose-500/15">ล้าง</button>` : ''}
+                        </div>
+                        <div>${dueBadge}</div>
+                    </div>
+                    <div id="customDueWrap_${t.id}" class="hidden pl-7 flex flex-wrap items-center gap-2 text-[11px] text-slate-300">
+                        <span class="text-slate-400">dd/mm/yy:</span>
+                        <input type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/yy เช่น 05/01/27" value="${escapeHtml(t.dueDate ? isoToDMYShort(t.dueDate) : '')}" oninput="syncDueFromDMYText(this, 'editDuePreview_${t.id}', null)" onchange="const v = syncDueFromDMYText(this, 'editDuePreview_${t.id}', null); if (v !== null) editMasterTaskDue('${t.id}', v);" class="w-40 px-2.5 py-1 rounded-lg bg-slate-950/90 border border-slate-700 text-xs font-mono text-slate-200 placeholder-slate-500">
+                        <span id="editDuePreview_${t.id}" class="font-mono text-sky-300">${escapeHtml(t.dueDate ? '→ ' + isoToDMYShort(t.dueDate) : '')}</span>
+                    </div>
+                    <div class="pl-7 pt-1 space-y-1.5 border-t border-white/10">
+                        <div class="text-[11px] text-slate-300/90 font-medium">เควสย่อยในกลุ่มนี้ (${getTaskSubTasks(t).length}) — มีได้มากกว่า 1 โดยไม่ต้องขึ้นงานใหม่:</div>
+                        ${getTaskSubTasks(t).map((sub, si) => `<div class="flex items-center gap-2 bg-slate-950/75 border border-slate-800 rounded-lg px-2.5 py-1.5">
+                            <span class="text-[11px] font-mono text-slate-500">${i + 1}.${si + 1}</span>
+                            <input type="text" value="${escapeHtml(sub.title)}" onchange="editMasterSubTask('${t.id}', '${sub.id}', this.value)" class="flex-1 bg-transparent text-xs text-slate-100 focus:outline-none">
+                            <button type="button" onclick="deleteMasterSubTask('${t.id}', '${sub.id}')" class="text-slate-500 hover:text-rose-400"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                        </div>`).join('')}
+                        <div class="flex gap-2">
+                            <input type="text" id="newSubTaskInput_${t.id}" onkeydown="if(event.key==='Enter'){event.preventDefault();addMasterSubTask('${t.id}');}" placeholder="+ เพิ่มเควสย่อยในงานนี้ (เช่น เงิน 5,000 / แร่ 20)..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950/90 border border-slate-700 text-xs text-white placeholder-slate-500">
+                            <button type="button" onclick="addMasterSubTask('${t.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white border border-slate-700 shrink-0">+ เพิ่มเควสย่อย</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+        async function addMasterTask(e) {
+            e.preventDefault();
+            if (isReadOnlyMode) return;
+            const inp = document.getElementById('newMasterTaskInput');
+            const presetSel = document.getElementById('newMasterTaskDuePreset');
+            const dueInp = document.getElementById('newMasterTaskDueInput');
+            const title = inp.value.trim();
+            if (!title) return;
+            const newId = 't_' + Date.now();
+            const preset = presetSel ? presetSel.value : '';
+            const dueTextInp = document.getElementById('newMasterTaskDueText');
+            const parsedCustomDue = dueTextInp ? syncDueFromDMYText(dueTextInp, 'newMasterTaskDuePreview', 'newMasterTaskDueInput') : '';
+            if (preset === 'custom' && parsedCustomDue === null) { showToast('กรุณากรอกวันกำหนดส่งเป็น dd/mm/yy'); return; }
+            const dueDate = preset === 'custom' ? (parsedCustomDue || (dueInp ? dueInp.value : '')) : computeDueFromPreset(preset);
+            state.masterTasks.push({ id: newId, title, dueDate });
+            inp.value = '';
+            if (dueInp) dueInp.value = '';
+            if (dueTextInp) { dueTextInp.value = ''; dueTextInp.classList.remove('border-rose-500'); }
+            const prevEl = document.getElementById('newMasterTaskDuePreview'); if (prevEl) prevEl.textContent = '';
+            if (presetSel) presetSel.value = '1d';
+            toggleCustomDueInput('new');
+            activeFocusTaskId = newId;
+            await saveState();
+            renderMasterTasksList();
+            renderAll();
+            showToast('เพิ่มเควสใหม่แล้ว (แยกจากเควสเดิมอัตโนมัติ)');
+        }
         async function editMasterTask(id, title) { if (isReadOnlyMode) return; const t = state.masterTasks.find(x => x.id === id); if (t && title.trim()) { t.title = title.trim(); await saveState(); renderAll(); } }
+        async function editMasterTaskDue(id, dueDate) { if (isReadOnlyMode) return; const t = state.masterTasks.find(x => x.id === id); if (t) { t.dueDate = dueDate || ''; await saveState(); renderMasterTasksList(); renderAll(); showToast('อัปเดตกำหนดส่งเควสแล้ว'); } }
         async function deleteMasterTask(id) { if (isReadOnlyMode) return; state.masterTasks = state.masterTasks.filter(x => x.id !== id); await saveState(); renderMasterTasksList(); renderAll(); }
         let draftMemberRoles = [];
         function renderRoleFormHelpers(selectedRoles = [], selectedDutyIds = []) {
