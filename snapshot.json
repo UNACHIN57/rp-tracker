@@ -15,7 +15,28 @@
   "masterTasks": [
     {
       "id": "t_1798638077097",
-      "title": "แร่ 20"
+      "title": "แร่ 20",
+      "dueDate": "",
+      "subTasks": []
+    },
+    {
+      "id": "t_1798778371152",
+      "title": "ส่งวันจันทร์ที่ 4/1/27",
+      "dueDate": "2027-01-04T23:59",
+      "subTasks": [
+        {
+          "id": "sub_1798778447500_kbwm",
+          "title": "เงิน 5,000"
+        },
+        {
+          "id": "sub_1798778463999_91kb",
+          "title": "เศษเหล็ก 20"
+        },
+        {
+          "id": "sub_1798778562169_htlt",
+          "title": "ท่อนไม้ 10"
+        }
+      ]
     }
   ],
   "members": [
@@ -56,6 +77,68 @@
           "status": "pending",
           "note": "เลขปืน: NF-001 (Revolver)",
           "updatedAt": ""
+        },
+        "t_1798777828062": {
+          "status": "pending",
+          "note": "",
+          "updatedAt": "",
+          "subTasks": {
+            "sub_1798777843360_ciub": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777846413_0vms": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777881735_1skl": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            }
+          }
+        },
+        "t_1798776361075": {
+          "status": "pending",
+          "note": "",
+          "updatedAt": "",
+          "subTasks": {
+            "sub_1798777719549_zpkj": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777728898_en0u": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777736099_tol0": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            }
+          }
+        },
+        "t_1798638077097": {
+          "note": "",
+          "subTasks": {},
+          "status": "pending",
+          "updatedAt": ""
+        },
+        "t_1798778093990": {
+          "status": "pending",
+          "note": "",
+          "updatedAt": "1/1/70 11:35",
+          "subTasks": {
+            "sub_1798778114855_qxvu": {
+              "note": "",
+              "status": "done",
+              "updatedAt": "1/1/70 11:35"
+            }
+          }
         }
       },
       "personalTasks": [],
@@ -140,8 +223,53 @@
         },
         "t_1798638077097": {
           "note": "",
-          "status": "done",
-          "updatedAt": "30/12/69 22:07"
+          "status": "pending",
+          "updatedAt": "",
+          "subTasks": {}
+        },
+        "t_1798776361075": {
+          "status": "pending",
+          "note": "",
+          "updatedAt": "",
+          "subTasks": {
+            "sub_1798777736099_tol0": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777719549_zpkj": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777728898_en0u": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            }
+          }
+        },
+        "t_1798777828062": {
+          "note": "",
+          "subTasks": {
+            "sub_1798777843360_ciub": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777846413_0vms": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777881735_1skl": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            }
+          },
+          "status": "pending",
+          "updatedAt": ""
         }
       },
       "personalTasks": [],
@@ -193,8 +321,53 @@
       "tasks": {
         "t_1798638077097": {
           "note": "",
-          "status": "done",
-          "updatedAt": "30/12/69 20:58"
+          "status": "pending",
+          "updatedAt": "",
+          "subTasks": {}
+        },
+        "t_1798776361075": {
+          "note": "",
+          "subTasks": {
+            "sub_1798777719549_zpkj": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777728898_en0u": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777736099_tol0": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            }
+          },
+          "status": "pending",
+          "updatedAt": ""
+        },
+        "t_1798777828062": {
+          "note": "",
+          "subTasks": {
+            "sub_1798777843360_ciub": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777846413_0vms": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777881735_1skl": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            }
+          },
+          "status": "pending",
+          "updatedAt": ""
         }
       },
       "personalTasks": [],
@@ -230,7 +403,20 @@
       "code": "",
       "contact": "",
       "colorIdx": 2,
-      "tasks": {},
+      "tasks": {
+        "t_1798777828062": {
+          "status": "pending",
+          "note": "",
+          "updatedAt": "1/1/70 11:32",
+          "subTasks": {
+            "sub_1798777881735_1skl": {
+              "note": "",
+              "status": "done",
+              "updatedAt": "1/1/70 11:32"
+            }
+          }
+        }
+      },
       "personalTasks": [],
       "roles": [
         "ครอบครัว"
@@ -246,8 +432,53 @@
       "tasks": {
         "t_1798638077097": {
           "note": "",
-          "status": "done",
-          "updatedAt": "30/12/69 20:58"
+          "status": "pending",
+          "updatedAt": "",
+          "subTasks": {}
+        },
+        "t_1798776361075": {
+          "note": "",
+          "subTasks": {
+            "sub_1798777719549_zpkj": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777728898_en0u": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777736099_tol0": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            }
+          },
+          "status": "pending",
+          "updatedAt": ""
+        },
+        "t_1798777828062": {
+          "note": "",
+          "subTasks": {
+            "sub_1798777843360_ciub": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777846413_0vms": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777881735_1skl": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            }
+          },
+          "status": "pending",
+          "updatedAt": ""
         }
       },
       "personalTasks": [],
@@ -293,8 +524,53 @@
       "tasks": {
         "t_1798638077097": {
           "note": "",
-          "status": "done",
-          "updatedAt": "30/12/69 22:07"
+          "status": "pending",
+          "updatedAt": "",
+          "subTasks": {}
+        },
+        "t_1798776361075": {
+          "note": "",
+          "subTasks": {
+            "sub_1798777719549_zpkj": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777728898_en0u": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777736099_tol0": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            }
+          },
+          "status": "pending",
+          "updatedAt": ""
+        },
+        "t_1798777828062": {
+          "note": "",
+          "subTasks": {
+            "sub_1798777843360_ciub": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777846413_0vms": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            },
+            "sub_1798777881735_1skl": {
+              "note": "",
+              "status": "pending",
+              "updatedAt": ""
+            }
+          },
+          "status": "pending",
+          "updatedAt": ""
         }
       },
       "personalTasks": [],
@@ -376,19 +652,6 @@
       "personalTasks": [],
       "roles": [
         "ครอบครัว"
-      ]
-    },
-    {
-      "id": "m_1798602833526",
-      "name": "คิม ทองสมิทธ์",
-      "role": "ผู้ใหญ่บ้าน",
-      "code": "",
-      "contact": "",
-      "colorIdx": 4,
-      "tasks": {},
-      "personalTasks": [],
-      "roles": [
-        "ผู้ใหญ่บ้าน"
       ]
     },
     {
