@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ติดตามงาน Framingo (RP Tracker v7.9)</title>
+    <title>ติดตามงาน Framingo (RP Tracker v7.11)</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -229,9 +229,13 @@
                     <button onclick="setFilter('completed')" data-filter="completed" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">ส่งครบ</button>
                     <button onclick="setFilter('partial')" data-filter="partial" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">ส่งบางส่วน</button>
                     <button onclick="setFilter('pending')" data-filter="pending" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700">ยังไม่ส่ง</button>
+                    <select id="roleFilterSelect" onchange="renderMembers()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-950 border border-slate-700 text-slate-200 focus:outline-none focus:border-indigo-500 shrink-0"><option value="all">ทุกยศ/สายงาน</option></select>
                 </div>
             </div>
-            <button onclick="openAddMemberModal()" class="edit-only inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-lg shadow-indigo-500/20 shrink-0"><i data-lucide="user-plus" class="w-4 h-4"></i>+ เพิ่มสมาชิก</button>
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openRoleManagerModal()" class="edit-only inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-indigo-300 border border-slate-700 hover:bg-slate-700 shrink-0"><i data-lucide="award" class="w-4 h-4"></i><span class="hidden sm:inline">จัดการยศดูแลงาน</span></button>
+                <button onclick="openAddMemberModal()" class="edit-only inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shadow-lg shadow-indigo-500/20 shrink-0"><i data-lucide="user-plus" class="w-4 h-4"></i>+ เพิ่มสมาชิก</button>
+            </div>
         </section>
 
         <section id="taskSummarySection" class="hidden space-y-4">
@@ -328,7 +332,7 @@
     </main>
 
     <footer class="py-4 text-center text-xs text-slate-500 border-t border-slate-800/70 bg-slate-950/50">
-        บันทึกข้อมูลอัตโนมัติใน IndexedDB (v7.9 + รองรับ ?view=readonly&amp;feed= / ?fb=) &bull; พื้นที่กว้างกว่า LocalStorage มาก
+        บันทึกข้อมูลอัตโนมัติใน IndexedDB (v7.11 + รองรับ ?view=readonly&amp;feed= / ?fb=) &bull; พื้นที่กว้างกว่า LocalStorage มาก
     </footer>
 
     <!-- Modals -->
@@ -515,7 +519,23 @@
                 <form onsubmit="saveMemberForm(event)" class="p-6 space-y-4">
                     <input type="hidden" id="editMemberId">
                     <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">ชื่อในเกม / ฉายา *</label><input type="text" id="memberNameInput" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
-                    <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">ยศ / ตำแหน่งในแก๊ง</label><input type="text" id="memberRoleInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <label class="block text-xs font-semibold text-slate-300">ยศ / ตำแหน่งดูแลงาน (เลือกได้หลายยศ &amp; ตั้งอิสระ)</label>
+                            <button type="button" onclick="openRoleManagerModal(true)" class="text-[11px] text-indigo-400 hover:text-indigo-300">จัดการรายการยศ</button>
+                        </div>
+                        <div id="memberSelectedRolesBox" class="flex flex-wrap gap-1.5 min-h-[34px] p-2 rounded-xl bg-slate-950/80 border border-slate-800 mb-2"></div>
+                        <div class="flex gap-2">
+                            <input type="text" id="memberRoleInput" list="memberRolePresetsList" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomRoleToMemberForm();}" placeholder="พิมพ์ยศใหม่แล้วกด + เพิ่มยศ..." class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                            <button type="button" onclick="addCustomRoleToMemberForm()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 hover:bg-indigo-500/30 shrink-0">+ เพิ่มยศ</button>
+                        </div>
+                        <datalist id="memberRolePresetsList"></datalist>
+                        <div id="memberRoleQuickChips" class="flex flex-wrap gap-1.5 mt-2"></div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-300 mb-1.5">งานที่รับผิดชอบดูแล (ไม่บังคับ)</label>
+                        <div id="memberDutyTasksBox" class="flex flex-wrap gap-1.5 p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 max-h-28 overflow-y-auto"></div>
+                    </div>
                     <div class="grid grid-cols-2 gap-3">
                         <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">ID / เลขสมาชิก</label><input type="text" id="memberCodeInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
                         <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">Discord / เบอร์ในเกม</label><input type="text" id="memberContactInput" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
@@ -543,6 +563,28 @@
                     <div><label class="block text-xs font-semibold text-slate-300 mb-1.5">ชื่อกลุ่ม / แก๊ง *</label><input type="text" id="projectTitleInput" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white"></div>
                     <div class="flex justify-end gap-2 pt-1"><button type="button" onclick="closeEditProjectModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-400 hover:bg-slate-800">ยกเลิก</button><button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500">บันทึก</button></div>
                 </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="roleManagerModal" class="hidden fixed inset-0 z-[65] overflow-y-auto">
+        <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeRoleManagerModal()"></div>
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div class="relative w-full max-w-lg bg-slate-900 rounded-3xl shadow-2xl border border-slate-700/80 overflow-hidden fade-in flex flex-col max-h-[85vh]">
+                <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-slate-950/60">
+                    <div><h2 class="text-base font-bold text-white">จัดการยศและการดูแลงาน</h2><p class="text-xs text-slate-400">เพิ่ม แก้ไข หรือลบยศตั้งต้นได้อิสระ และใช้พิมพ์ยศใหม่ในหน้าสมาชิกได้ทันที</p></div>
+                    <button onclick="closeRoleManagerModal()" class="p-1.5 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+                </div>
+                <div class="px-6 py-4 border-b border-slate-800 bg-slate-900">
+                    <form onsubmit="addRolePreset(event)" class="flex gap-2">
+                        <input type="text" id="newRolePresetInput" placeholder="ชื่อยศใหม่ เช่น ผู้ดูแลงานไม้, เหรัญญิก..." required class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white">
+                        <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-500 shrink-0">+ เพิ่มยศ</button>
+                    </form>
+                </div>
+                <div id="rolePresetList" class="p-6 overflow-y-auto space-y-2 flex-1 bg-slate-950/40"></div>
+                <div class="px-6 py-3.5 border-t border-slate-800 bg-slate-900 flex justify-end">
+                    <button type="button" onclick="closeRoleManagerModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-200 hover:bg-slate-700">เสร็จสิ้น</button>
+                </div>
             </div>
         </div>
     </div>
@@ -648,8 +690,8 @@
             return TASK_THEMES[hash % TASK_THEMES.length];
         }
 
-        let state = { projectTitle: 'เทพรักษา', gangLogo: '', masterTasks: [], members: [], stashCategories: [], stash: [], weaponMedia: [], weapons: [] };
-        let currentFilter = 'all', currentView = 'members', currentWeaponModel = 'all', activeMemberId = null, activeTaskId = null, confirmCallback = null, stashFormReopenAfterCat = false, pendingImportSnapshot = null, pendingSharedMediaImage = '', idbReady = null;
+        let state = { projectTitle: 'เทพรักษา', gangLogo: '', rolePresets: ['ผู้ใหญ่บ้าน', 'ผู้ช่วยผู้ใหญ่บ้าน', 'ครอบครัว'], masterTasks: [], members: [], stashCategories: [], stash: [], weaponMedia: [], weapons: [] };
+        let currentFilter = 'all', currentView = 'members', currentWeaponModel = 'all', activeMemberId = null, activeTaskId = null, confirmCallback = null, stashFormReopenAfterCat = false, roleModalReopenMemberForm = false, pendingImportSnapshot = null, pendingSharedMediaImage = '', idbReady = null;
 
         function openIDB() { if (idbReady) return idbReady; idbReady = new Promise((r) => { if (!('indexedDB' in window)) return r(null); const req = indexedDB.open(IDB_NAME, 1); req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE); }; req.onsuccess = () => r(req.result); req.onerror = () => r(null); }); return idbReady; }
         async function readIDBState() { const db = await openIDB(); if (!db) return null; return new Promise((r) => { try { const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get(IDB_RECORD_KEY); req.onsuccess = () => r(req.result || null); req.onerror = () => r(null); } catch (_) { r(null); } }); }
@@ -658,7 +700,7 @@
         function createDefaultState() {
             const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
             return {
-                projectTitle: 'เทพรักษา', gangLogo: '', masterTasks: JSON.parse(JSON.stringify(DEFAULT_MASTER_TASKS)),
+                projectTitle: 'เทพรักษา', gangLogo: '', rolePresets: ['ผู้ใหญ่บ้าน', 'ผู้ช่วยผู้ใหญ่บ้าน', 'ครอบครัว', 'หัวหน้าสายงาน', 'ดูแลคลัง/ปืน'], masterTasks: JSON.parse(JSON.stringify(DEFAULT_MASTER_TASKS)),
                 members: [{ id: 'm1', name: 'Keng Shadow (เก่ง)', role: 'รองหัวหน้า', code: '#001', contact: '555-0101', tasks: { t1: { status: 'done', note: 'ส่งแล้ว $50,000', updatedAt: now }, t2: { status: 'done', note: 'เหล็ก 50 ก้อน', updatedAt: now }, t3: { status: 'done', note: 'ไม้ 40 ท่อน', updatedAt: now }, t4: { status: 'done', note: 'กล่องข้าว 20 ชุด', updatedAt: now }, t5: { status: 'done', note: 'ส่งครบ', updatedAt: now }, t6: { status: 'done', note: 'ปืนพก #NF-01', updatedAt: now } }, personalTasks: [] }],
                 stashCategories: JSON.parse(JSON.stringify(DEFAULT_STASH_CATEGORIES)),
                 stash: [{ id: 's1', name: 'เงินสดกองกลาง', category: 'money', qty: 100000, unit: '$', target: 150000, taskId: 't1', note: 'ตู้เซฟห้องบอส', updatedAt: now }],
@@ -756,7 +798,17 @@
             const cats = Array.isArray(parsed.stashCategories) && parsed.stashCategories.length ? parsed.stashCategories : JSON.parse(JSON.stringify(DEFAULT_STASH_CATEGORIES));
             const stashItems = Array.isArray(parsed.stash) ? parsed.stash : [];
             stashItems.forEach(item => { if (item && item.category && !cats.some(c => c.id === item.category)) cats.push({ id: item.category, label: item.category }); });
-            return deduplicateWeaponMedia({ projectTitle: parsed.projectTitle || fallback.projectTitle, gangLogo: isSafeImageSrc(parsed.gangLogo) ? parsed.gangLogo : (fallback.gangLogo || ''), masterTasks: Array.isArray(parsed.masterTasks) && parsed.masterTasks.length ? parsed.masterTasks : fallback.masterTasks, members: Array.isArray(parsed.members) ? parsed.members : [], stashCategories: cats, stash: stashItems, weaponMedia: Array.isArray(parsed.weaponMedia) ? parsed.weaponMedia : [], weapons: Array.isArray(parsed.weapons) ? parsed.weapons.map(w => ({ mediaId: '', image: '', ...w })) : [] });
+            const rawMembers = Array.isArray(parsed.members) ? parsed.members : [];
+            const normalizedMembers = rawMembers.map(m => {
+                if (!m || typeof m !== 'object') return m;
+                const roles = Array.isArray(m.roles)
+                    ? Array.from(new Set(m.roles.map(r => String(r || '').trim()).filter(Boolean)))
+                    : (String(m.role || '').trim() ? [String(m.role || '').trim()] : []);
+                return { ...m, roles, role: roles.join(' / ') };
+            });
+            const rolesFromMembers = normalizedMembers.flatMap(m => (m && Array.isArray(m.roles)) ? m.roles : []);
+            const mergedRoles = Array.from(new Set([...(Array.isArray(parsed.rolePresets) ? parsed.rolePresets : ['ผู้ใหญ่บ้าน', 'ผู้ช่วยผู้ใหญ่บ้าน', 'ครอบครัว']), ...rolesFromMembers]));
+            return deduplicateWeaponMedia({ projectTitle: parsed.projectTitle || fallback.projectTitle, gangLogo: isSafeImageSrc(parsed.gangLogo) ? parsed.gangLogo : (fallback.gangLogo || ''), rolePresets: mergedRoles, masterTasks: Array.isArray(parsed.masterTasks) && parsed.masterTasks.length ? parsed.masterTasks : fallback.masterTasks, members: normalizedMembers, stashCategories: cats, stash: stashItems, weaponMedia: Array.isArray(parsed.weaponMedia) ? parsed.weaponMedia : [], weapons: Array.isArray(parsed.weapons) ? parsed.weapons.map(w => ({ mediaId: '', image: '', ...w })) : [] });
         }
         function collectLocalStorageSnapshots() {
             const keys = new Set([STORAGE_KEY, ...LEGACY_KEYS]);
@@ -906,13 +958,52 @@
         async function importWeaponsFromMembers() { if (isReadOnlyMode) return; if (!state.weapons) state.weapons = []; const now = new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }); let added = 0; state.members.forEach(m => { const note = ((m.tasks && m.tasks.t6 && m.tasks.t6.note) || '').trim(); if (!note) return; const match = note.match(/#[A-Za-z0-9_-]+/); const serial = match ? match[0] : `AUTO-${m.code || m.id}`; if (!state.weapons.some(w => w.serial.toLowerCase() === serial.toLowerCase())) { state.weapons.push({ id: 'w_' + Date.now() + '_' + added, serial, model: note.replace(match ? match[0] : '', '').trim() || 'ปืนจากบันทึกสมาชิก', ownerId: m.id, status: m.tasks.t6.status === 'done' ? 'issued' : 'review', note: 'ซิงค์จากงาน t6', mediaId: '', image: '', updatedAt: now }); added++; } }); await saveState(); renderAll(); showToast(`ซิงค์ปืนเพิ่ม ${added} กระบอก`); }
         function copyWeaponsSummary() { const weapons = [...(state.weapons || [])].sort((a, b) => String(a.serial || '').localeCompare(String(b.serial || ''), 'th', { numeric: true, sensitivity: 'base' })); navigator.clipboard.writeText([`🔫 ทะเบียนปืนกลุ่ม: ${state.projectTitle} (รวม ${weapons.length} กระบอก)`, '', ...weapons.map((w, i) => `${i + 1}. ${w.serial} | ${w.model} | ผู้ถือ: ${getOwnerName(w.ownerId)}`)].join('\n')).then(() => showToast('คัดลอกสรุปทะเบียนปืนแล้ว')); }
         function setFilter(filter) { currentFilter = filter; document.querySelectorAll('.filter-btn').forEach(btn => { btn.className = btn.dataset.filter === filter ? 'filter-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-indigo-600 text-white' : 'filter-btn px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap bg-slate-800 text-slate-300 hover:bg-slate-700'; }); renderMembers(); }
+        function getMemberRoles(m) {
+            if (!m) return [];
+            if (Array.isArray(m.roles)) {
+                return Array.from(new Set(m.roles.map(r => String(r || '').trim()).filter(Boolean)));
+            }
+            const legacy = String(m.role || '').trim();
+            return legacy ? [legacy] : [];
+        }
+        function setMemberRoles(m, rolesArr) {
+            if (!m) return;
+            const clean = Array.from(new Set((Array.isArray(rolesArr) ? rolesArr : []).map(r => String(r || '').trim()).filter(Boolean)));
+            m.roles = clean;
+            m.role = clean.join(' / ');
+        }
+
+        function populateRoleFilterSelect() {
+            const sel = document.getElementById('roleFilterSelect');
+            if (!sel) return;
+            const prev = sel.value || 'all';
+            const roles = Array.from(new Set([...(state.rolePresets || []), ...state.members.flatMap(m => getMemberRoles(m))]));
+            sel.innerHTML = `<option value="all">ทุกยศ/สายงาน</option>` + roles.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+            sel.value = roles.includes(prev) ? prev : 'all';
+        }
+        function getDutyTaskLabels(m) {
+            const ids = Array.isArray(m.dutyTasks) ? m.dutyTasks : [];
+            return ids.map(id => (state.masterTasks.find(t => t.id === id) || {}).title).filter(Boolean);
+        }
         function renderMembers() {
+            populateRoleFilterSelect();
             const grid = document.getElementById('membersGrid'), empty = document.getElementById('emptyState'), q = document.getElementById('searchInput').value.trim().toLowerCase();
-            const filtered = state.members.filter(m => { const s = getMemberStats(m); if (currentFilter !== 'all' && s.status !== currentFilter) return false; if (!q) return true; return [m.name, m.role, m.code, m.contact, ...s.allTasks.map(t => t.data.note)].join(' ').toLowerCase().includes(q); });
+            const roleFilter = document.getElementById('roleFilterSelect')?.value || 'all';
+            const filtered = state.members.filter(m => {
+                const s = getMemberStats(m);
+                const mRoles = getMemberRoles(m);
+                if (currentFilter !== 'all' && s.status !== currentFilter) return false;
+                if (roleFilter !== 'all' && !mRoles.includes(roleFilter)) return false;
+                if (!q) return true;
+                const duties = getDutyTaskLabels(m).join(' ');
+                return [m.name, mRoles.join(' '), m.role, m.code, m.contact, duties, ...s.allTasks.map(t => t.data.note)].join(' ').toLowerCase().includes(q);
+            });
             if (!filtered.length) { grid.innerHTML = ''; empty.classList.remove('hidden'); lucide.createIcons(); return; }
             empty.classList.add('hidden');
             grid.innerHTML = filtered.map(m => {
                 const s = getMemberStats(m);
+                const duties = getDutyTaskLabels(m);
+                const mRoles = getMemberRoles(m);
                 const isCompleted = s.status === 'completed';
                 const cardFx = isCompleted ? 'completed-card hover:brightness-110' : 'bg-slate-900/80 backdrop-blur border-slate-800 hover:border-indigo-500/50';
                 const badge = isCompleted
@@ -921,7 +1012,9 @@
                         ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">ส่งบางส่วน</span>'
                         : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30 shrink-0">ยังไม่ส่ง</span>';
                 const barCls = isCompleted ? 'bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 completed-bar' : 'bg-gradient-to-r from-indigo-500 to-emerald-400';
-                return `<div onclick="openMemberDetailModal('${m.id}')" class="relative rounded-2xl border ${cardFx} p-4 cursor-pointer transition-all hover:-translate-y-0.5 flex flex-col gap-3"><div class="relative z-10 flex items-start justify-between gap-3"><div class="min-w-0"><h3 class="text-sm font-bold text-white truncate">${escapeHtml(m.name)}</h3><p class="text-[11px] text-slate-400 truncate">${escapeHtml(m.role || 'สมาชิก')} ${m.code ? '• ' + escapeHtml(m.code) : ''}</p></div>${badge}</div><div class="relative z-10"><div class="flex items-center justify-between text-[11px] mb-1"><span class="text-slate-400">ส่งแล้ว ${s.done}/${s.total} รายการ</span><span class="font-bold ${isCompleted ? 'text-emerald-300' : 'text-indigo-400'}">${s.percent}%</span></div><div class="w-full bg-slate-800/90 rounded-full h-1.5 overflow-hidden"><div class="${barCls} h-1.5 rounded-full" style="width: ${s.percent}%"></div></div></div></div>`;
+                const roleBadges = mRoles.length ? `<div class="flex flex-wrap gap-1 mt-1">${mRoles.map(r => `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">${escapeHtml(r)}</span>`).join('')}</div>` : '<p class="text-[11px] text-slate-400 truncate">สมาชิก</p>';
+                const dutyBadges = duties.length ? `<div class="flex flex-wrap gap-1">${duties.map(d => `<span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">ดูแล: ${escapeHtml(d)}</span>`).join('')}</div>` : '';
+                return `<div onclick="openMemberDetailModal('${m.id}')" class="relative rounded-2xl border ${cardFx} p-4 cursor-pointer transition-all hover:-translate-y-0.5 flex flex-col gap-2.5"><div class="relative z-10 flex items-start justify-between gap-3"><div class="min-w-0"><h3 class="text-sm font-bold text-white truncate">${escapeHtml(m.name)} ${m.code ? '<span class="text-[11px] font-normal text-slate-400">• ' + escapeHtml(m.code) + '</span>' : ''}</h3>${roleBadges}</div>${badge}</div>${dutyBadges ? `<div class="relative z-10">${dutyBadges}</div>` : ''}<div class="relative z-10"><div class="flex items-center justify-between text-[11px] mb-1"><span class="text-slate-400">ส่งแล้ว ${s.done}/${s.total} รายการ</span><span class="font-bold ${isCompleted ? 'text-emerald-300' : 'text-indigo-400'}">${s.percent}%</span></div><div class="w-full bg-slate-800/90 rounded-full h-1.5 overflow-hidden"><div class="${barCls} h-1.5 rounded-full" style="width: ${s.percent}%"></div></div></div></div>`;
             }).join('');
             lucide.createIcons();
         }
@@ -975,7 +1068,7 @@
                 badge.textContent = 'ยังไม่ส่ง';
             }
             document.getElementById('detailName').textContent = m.name;
-            document.getElementById('detailMeta').textContent = `${m.role || 'สมาชิก'} • ${m.code || '-'} • ${m.contact || '-'}`;
+            const duties = getDutyTaskLabels(m); const mRoles = getMemberRoles(m); document.getElementById('detailMeta').textContent = `${mRoles.length ? mRoles.join(', ') : 'สมาชิก'} • ${m.code || '-'} • ${m.contact || '-'}${duties.length ? ' • ดูแลงาน: ' + duties.join(', ') : ''}`;
             document.getElementById('detailProgressText').textContent = `${s.done}/${s.total} รายการ (${s.percent}%)`;
             const bar = document.getElementById('detailProgressBar');
             bar.className = isCompleted ? 'bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300 completed-bar h-2 rounded-full' : 'bg-gradient-to-r from-indigo-500 to-emerald-400 h-2 rounded-full';
@@ -1052,17 +1145,149 @@
         async function addMasterTask(e) { e.preventDefault(); if (isReadOnlyMode) return; const inp = document.getElementById('newMasterTaskInput'); if (!inp.value.trim()) return; state.masterTasks.push({ id: 't_' + Date.now(), title: inp.value.trim() }); inp.value = ''; await saveState(); renderMasterTasksList(); renderAll(); }
         async function editMasterTask(id, title) { if (isReadOnlyMode) return; const t = state.masterTasks.find(x => x.id === id); if (t && title.trim()) { t.title = title.trim(); await saveState(); renderAll(); } }
         async function deleteMasterTask(id) { if (isReadOnlyMode) return; state.masterTasks = state.masterTasks.filter(x => x.id !== id); await saveState(); renderMasterTasksList(); renderAll(); }
-        function openAddMemberModal() { if (isReadOnlyMode) return; document.getElementById('memberFormTitle').textContent = 'เพิ่มสมาชิกใหม่'; ['editMemberId','memberNameInput','memberRoleInput','memberCodeInput','memberContactInput'].forEach(id => document.getElementById(id).value = ''); document.getElementById('memberFormModal').classList.remove('hidden'); }
-        function openEditMemberInfoModal() { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; document.getElementById('memberFormTitle').textContent = 'แก้ไขข้อมูลสมาชิก'; document.getElementById('editMemberId').value = m.id; document.getElementById('memberNameInput').value = m.name || ''; document.getElementById('memberRoleInput').value = m.role || ''; document.getElementById('memberCodeInput').value = m.code || ''; document.getElementById('memberContactInput').value = m.contact || ''; document.getElementById('memberFormModal').classList.remove('hidden'); }
+        let draftMemberRoles = [];
+        function renderRoleFormHelpers(selectedRoles = [], selectedDutyIds = []) {
+            draftMemberRoles = Array.from(new Set((Array.isArray(selectedRoles) ? selectedRoles : []).map(r => String(r || '').trim()).filter(Boolean)));
+            if (!Array.isArray(state.rolePresets)) state.rolePresets = ['ผู้ใหญ่บ้าน', 'ผู้ช่วยผู้ใหญ่บ้าน', 'ครอบครัว'];
+            const selBox = document.getElementById('memberSelectedRolesBox');
+            if (selBox) {
+                selBox.innerHTML = draftMemberRoles.length
+                    ? draftMemberRoles.map(r => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-500/40">${escapeHtml(r)}<button type="button" onclick="toggleMemberRoleDraft('${escapeHtml(r).replace(/'/g, "&#39;")}')" class="hover:text-white ml-0.5">&times;</button></span>`).join('')
+                    : '<span class="text-xs text-slate-500">ยังไม่ได้เลือกยศ (เลือกจากปุ่มด้านล่างหรือพิมพ์เพิ่มได้)</span>';
+            }
+            const dl = document.getElementById('memberRolePresetsList');
+            if (dl) dl.innerHTML = state.rolePresets.map(r => `<option value="${escapeHtml(r)}"></option>`).join('');
+            const chips = document.getElementById('memberRoleQuickChips');
+            if (chips) {
+                chips.innerHTML = state.rolePresets.map(r => {
+                    const active = draftMemberRoles.includes(r);
+                    return `<button type="button" onclick="toggleMemberRoleDraft('${escapeHtml(r).replace(/'/g, "&#39;")}')" class="px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-colors ${active ? 'bg-indigo-600 text-white border-indigo-400' : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-indigo-500/60'}">${active ? '✓ ' : '+ '}${escapeHtml(r)}</button>`;
+                }).join('');
+            }
+            const dutyBox = document.getElementById('memberDutyTasksBox');
+            if (dutyBox) {
+                dutyBox.innerHTML = state.masterTasks.map(t => {
+                    const checked = selectedDutyIds.includes(t.id) ? 'checked' : '';
+                    return `<label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-slate-900 border border-slate-700/80 text-slate-200 cursor-pointer"><input type="checkbox" class="duty-task-chk rounded border-slate-600 bg-slate-950 text-indigo-500" value="${t.id}" ${checked}><span>${escapeHtml(t.title)}</span></label>`;
+                }).join('') || '<span class="text-xs text-slate-500">ยังไม่มีงานหลัก</span>';
+            }
+        }
+        function toggleMemberRoleDraft(role) {
+            const clean = String(role || '').trim();
+            if (!clean) return;
+            if (draftMemberRoles.includes(clean)) draftMemberRoles = draftMemberRoles.filter(r => r !== clean);
+            else draftMemberRoles.push(clean);
+            const checkedDuties = Array.from(document.querySelectorAll('.duty-task-chk:checked')).map(x => x.value);
+            renderRoleFormHelpers(draftMemberRoles, checkedDuties);
+        }
+        function addCustomRoleToMemberForm() {
+            const inp = document.getElementById('memberRoleInput');
+            if (!inp) return;
+            const parts = inp.value.split(',').map(s => s.trim()).filter(Boolean);
+            if (!parts.length) return;
+            parts.forEach(r => {
+                if (!draftMemberRoles.includes(r)) draftMemberRoles.push(r);
+                if (!state.rolePresets.includes(r)) state.rolePresets.push(r);
+            });
+            inp.value = '';
+            const checkedDuties = Array.from(document.querySelectorAll('.duty-task-chk:checked')).map(x => x.value);
+            renderRoleFormHelpers(draftMemberRoles, checkedDuties);
+        }
+        function openRoleManagerModal(reopenMember = false) {
+            if (isReadOnlyMode) return;
+            roleModalReopenMemberForm = reopenMember;
+            if (reopenMember) document.getElementById('memberFormModal').classList.add('hidden');
+            renderRolePresetList();
+            document.getElementById('roleManagerModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+        function closeRoleManagerModal() {
+            document.getElementById('roleManagerModal').classList.add('hidden');
+            populateRoleFilterSelect();
+            if (roleModalReopenMemberForm) {
+                roleModalReopenMemberForm = false;
+                const checkedDuties = Array.from(document.querySelectorAll('.duty-task-chk:checked')).map(x => x.value);
+                renderRoleFormHelpers(draftMemberRoles, checkedDuties);
+                document.getElementById('memberFormModal').classList.remove('hidden');
+                lucide.createIcons();
+            }
+        }
+        function renderRolePresetList() {
+            const list = state.rolePresets || [];
+            document.getElementById('rolePresetList').innerHTML = list.map((r, idx) => {
+                const count = state.members.filter(m => getMemberRoles(m).includes(r)).length;
+                return `<div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-xl p-2.5"><span class="w-6 text-center text-xs font-bold text-slate-500">${idx + 1}</span><input type="text" value="${escapeHtml(r)}" onchange="renameRolePreset(${idx}, this.value)" class="flex-1 bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5 text-sm text-white"><span class="text-[11px] text-slate-400 shrink-0">${count} คน</span><button type="button" onclick="deleteRolePreset(${idx})" class="p-1.5 text-slate-500 hover:text-rose-400 rounded-lg"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`;
+            }).join('');
+            lucide.createIcons();
+        }
+        async function addRolePreset(e) {
+            e.preventDefault();
+            if (isReadOnlyMode) return;
+            const inp = document.getElementById('newRolePresetInput');
+            const val = inp.value.trim();
+            if (!val) return;
+            if (!Array.isArray(state.rolePresets)) state.rolePresets = [];
+            if (!state.rolePresets.includes(val)) state.rolePresets.push(val);
+            inp.value = '';
+            await saveState();
+            renderRolePresetList();
+            populateRoleFilterSelect();
+            showToast('เพิ่มยศใหม่แล้ว');
+        }
+        async function renameRolePreset(idx, newVal) {
+            if (isReadOnlyMode) return;
+            const clean = (newVal || '').trim();
+            if (!clean) return;
+            const oldVal = state.rolePresets[idx];
+            state.rolePresets[idx] = clean;
+            state.members.forEach(m => { const mr = getMemberRoles(m); if (mr.includes(oldVal)) setMemberRoles(m, mr.map(x => x === oldVal ? clean : x)); });
+            await saveState();
+            renderRolePresetList();
+            renderAll();
+        }
+        async function deleteRolePreset(idx) {
+            if (isReadOnlyMode) return;
+            state.rolePresets.splice(idx, 1);
+            await saveState();
+            renderRolePresetList();
+            populateRoleFilterSelect();
+        }
+        function openAddMemberModal() { if (isReadOnlyMode) return; document.getElementById('memberFormTitle').textContent = 'เพิ่มสมาชิกใหม่'; ['editMemberId','memberNameInput','memberRoleInput','memberCodeInput','memberContactInput'].forEach(id => document.getElementById(id).value = ''); renderRoleFormHelpers([], []); document.getElementById('memberFormModal').classList.remove('hidden'); lucide.createIcons(); }
+        function openEditMemberInfoModal() { if (isReadOnlyMode) return; const m = state.members.find(x => x.id === activeMemberId); if (!m) return; document.getElementById('memberFormTitle').textContent = 'แก้ไขข้อมูลสมาชิก'; document.getElementById('editMemberId').value = m.id; document.getElementById('memberNameInput').value = m.name || ''; document.getElementById('memberRoleInput').value = ''; document.getElementById('memberCodeInput').value = m.code || ''; document.getElementById('memberContactInput').value = m.contact || ''; renderRoleFormHelpers(getMemberRoles(m), Array.isArray(m.dutyTasks) ? m.dutyTasks : []); document.getElementById('memberFormModal').classList.remove('hidden'); lucide.createIcons(); }
         function closeMemberFormModal() { document.getElementById('memberFormModal').classList.add('hidden'); }
-        async function saveMemberForm(e) { e.preventDefault(); if (isReadOnlyMode) return; const id = document.getElementById('editMemberId').value, name = document.getElementById('memberNameInput').value.trim(), role = document.getElementById('memberRoleInput').value.trim(), code = document.getElementById('memberCodeInput').value.trim(), contact = document.getElementById('memberContactInput').value.trim(); if (!name) return; if (id) { const m = state.members.find(x => x.id === id); if (m) Object.assign(m, { name, role, code, contact }); } else state.members.push({ id: 'm_' + Date.now(), name, role, code, contact, tasks: {}, personalTasks: [] }); await saveState(); closeMemberFormModal(); if (activeMemberId) renderMemberDetail(); renderAll(); }
+        async function saveMemberForm(e) {
+            e.preventDefault();
+            if (isReadOnlyMode) return;
+            const id = document.getElementById('editMemberId').value;
+            const name = document.getElementById('memberNameInput').value.trim();
+            const pendingInput = (document.getElementById('memberRoleInput')?.value || '').trim();
+            if (pendingInput) {
+                pendingInput.split(',').map(s => s.trim()).filter(Boolean).forEach(r => {
+                    if (!draftMemberRoles.includes(r)) draftMemberRoles.push(r);
+                    if (!state.rolePresets.includes(r)) state.rolePresets.push(r);
+                });
+            }
+            const roles = Array.from(new Set(draftMemberRoles));
+            const role = roles.join(' / ');
+            const code = document.getElementById('memberCodeInput').value.trim();
+            const contact = document.getElementById('memberContactInput').value.trim();
+            const dutyTasks = Array.from(document.querySelectorAll('.duty-task-chk:checked')).map(x => x.value);
+            if (!name) return;
+            roles.forEach(r => { if (!state.rolePresets.includes(r)) state.rolePresets.push(r); });
+            if (id) { const m = state.members.find(x => x.id === id); if (m) Object.assign(m, { name, roles, role, code, contact, dutyTasks }); }
+            else state.members.push({ id: 'm_' + Date.now(), name, roles, role, code, contact, dutyTasks, tasks: {}, personalTasks: [] });
+            await saveState();
+            closeMemberFormModal();
+            if (activeMemberId) renderMemberDetail();
+            renderAll();
+        }
         function deleteCurrentMember() { if (isReadOnlyMode) return; openConfirm('ลบสมาชิก', 'ต้องการลบสมาชิกนี้ใช่หรือไม่?', async () => { state.members = state.members.filter(x => x.id !== activeMemberId); await saveState(); closeMemberDetailModal(); renderAll(); }); }
         function openEditProjectModal() { if (isReadOnlyMode) return; document.getElementById('projectTitleInput').value = state.projectTitle; document.getElementById('gangLogoFile').value = ''; document.getElementById('gangLogoUrlInput').value = /^https?:\/\//i.test(state.gangLogo || '') ? state.gangLogo : ''; setGangLogoPreview(state.gangLogo || ''); document.getElementById('editProjectModal').classList.remove('hidden'); lucide.createIcons(); }
         function closeEditProjectModal() { document.getElementById('editProjectModal').classList.add('hidden'); }
         async function saveProjectTitle(e) { e.preventDefault(); if (isReadOnlyMode) return; const v = document.getElementById('projectTitleInput').value.trim(), urlVal = document.getElementById('gangLogoUrlInput').value.trim(), dataVal = document.getElementById('gangLogoDataInput').value.trim(), logo = isSafeImageSrc(urlVal) ? urlVal : (isSafeImageSrc(dataVal) ? dataVal : ''); if (v) { state.projectTitle = v; state.gangLogo = logo; await saveState(); renderAll(); showToast('บันทึกชื่อแก๊งและโลโก้แล้ว'); } closeEditProjectModal(); }
         function toggleExportMenu() { document.getElementById('exportMenu').classList.toggle('hidden'); }
         function copyPendingSummary() { navigator.clipboard.writeText([`📢 สรุปงานค้างส่ง: ${state.projectTitle}`, ...state.members.map(m => ({ m, s: getMemberStats(m) })).filter(x => x.s.missing.length).map(({ m, s }) => `• ${m.name} (ขาด ${s.missing.length})`)].join('\n')).then(() => showToast('คัดลอกแล้ว')); }
-        function exportCSV() { const rows = state.members.map(m => { const s = getMemberStats(m); return [m.name, m.role, m.code, s.status].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','); }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'gang-tracker-v7.9.csv'; a.click(); }
+        function exportCSV() { const rows = state.members.map(m => { const s = getMemberStats(m); return [m.name, m.role, m.code, s.status].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','); }); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' })); a.download = 'gang-tracker-v7.11.csv'; a.click(); }
         function exportJSON() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })); a.download = 'snapshot.json'; a.click(); }
         function closeImportModeModal() { pendingImportSnapshot = null; document.getElementById('importModeModal').classList.add('hidden'); }
         async function applyPendingImport(mode) { if (isReadOnlyMode || !pendingImportSnapshot) return; const inc = pendingImportSnapshot; if (mode === 'replace') state = inc; else state = deduplicateWeaponMedia({ ...inc, projectTitle: inc.projectTitle || state.projectTitle, gangLogo: inc.gangLogo || state.gangLogo || '', masterTasks: mergeById(inc.masterTasks, state.masterTasks), members: mergeById(inc.members, state.members), stashCategories: mergeById(inc.stashCategories, state.stashCategories), stash: mergeById(inc.stash, state.stash), weaponMedia: mergeById(inc.weaponMedia, state.weaponMedia), weapons: mergeById(inc.weapons, state.weapons) }); currentWeaponModel = 'all'; await saveState(); closeImportModeModal(); renderAll(); showToast('นำเข้าข้อมูลเรียบร้อย'); }

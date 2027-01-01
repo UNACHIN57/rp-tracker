@@ -1,6 +1,17 @@
 {
   "projectTitle": "เทพรักษา",
   "gangLogo": "https://s.showimg.link/Ad439juSo2p9.webp",
+  "rolePresets": [
+    "ผู้ใหญ่บ้าน",
+    "ผู้ช่วยผู้ใหญ่บ้าน",
+    "ครอบครัว",
+    "ผู้ช่วยผู่ใหญ่บ้าน",
+    "ดูแลปืนและพระ",
+    "ดูแลงานเหมือง",
+    "ดูแลงานไม้",
+    "ดูแลงานผิดกฎหมาย",
+    "การเงิน"
+  ],
   "masterTasks": [
     {
       "id": "t_1798638077097",
@@ -11,7 +22,7 @@
     {
       "id": "m1",
       "name": "ธีรัน เทพรักษา",
-      "role": "ผู้ช่วยผู้ใหญ่บ้าน",
+      "role": "ดูแลปืนและพระ / ผู้ช่วยผู้ใหญ่บ้าน",
       "code": "",
       "contact": "",
       "color": "bg-gradient-to-br from-indigo-500 to-blue-600",
@@ -47,12 +58,17 @@
           "updatedAt": ""
         }
       },
-      "personalTasks": []
+      "personalTasks": [],
+      "dutyTasks": [],
+      "roles": [
+        "ดูแลปืนและพระ",
+        "ผู้ช่วยผู้ใหญ่บ้าน"
+      ]
     },
     {
       "id": "m_1798602632639",
       "name": "ธีริน เทพรักษา",
-      "role": "ครอบครัว",
+      "role": "ครอบครัว / ดูแลปืนและพระ",
       "code": "",
       "contact": "",
       "colorIdx": 1,
@@ -73,7 +89,12 @@
           "updatedAt": ""
         }
       },
-      "personalTasks": []
+      "personalTasks": [],
+      "roles": [
+        "ครอบครัว",
+        "ดูแลปืนและพระ"
+      ],
+      "dutyTasks": []
     },
     {
       "id": "m_1798602677905",
@@ -99,7 +120,10 @@
           "updatedAt": ""
         }
       },
-      "personalTasks": []
+      "personalTasks": [],
+      "roles": [
+        "ครอบครัว"
+      ]
     },
     {
       "id": "m_1798602687329",
@@ -120,7 +144,10 @@
           "updatedAt": "30/12/69 22:07"
         }
       },
-      "personalTasks": []
+      "personalTasks": [],
+      "roles": [
+        "ครอบครัว"
+      ]
     },
     {
       "id": "m_1798602696583",
@@ -136,22 +163,30 @@
           "updatedAt": "30/12/69 20:58"
         }
       },
-      "personalTasks": []
+      "personalTasks": [],
+      "roles": [
+        "ครอบครัว"
+      ]
     },
     {
       "id": "m_1798602705124",
       "name": "หม่อง เทพรักษา",
-      "role": "ครอบครัว",
+      "role": "ครอบครัว / ดูแลงานไม้",
       "code": "",
       "contact": "",
       "colorIdx": 5,
       "tasks": {},
-      "personalTasks": []
+      "personalTasks": [],
+      "roles": [
+        "ครอบครัว",
+        "ดูแลงานไม้"
+      ],
+      "dutyTasks": []
     },
     {
       "id": "m_1798602713862",
       "name": "บรรทัด เทพรักษา",
-      "role": "ครอบครัว",
+      "role": "ครอบครัว / ดูแลงานไม้",
       "code": "",
       "contact": "",
       "colorIdx": 0,
@@ -162,7 +197,12 @@
           "updatedAt": "30/12/69 20:58"
         }
       },
-      "personalTasks": []
+      "personalTasks": [],
+      "roles": [
+        "ครอบครัว",
+        "ดูแลงานไม้"
+      ],
+      "dutyTasks": []
     },
     {
       "id": "m_1798602721961",
@@ -178,7 +218,10 @@
           "updatedAt": "30/12/69 17:05"
         }
       },
-      "personalTasks": []
+      "personalTasks": [],
+      "roles": [
+        "ครอบครัว"
+      ]
     },
     {
       "id": "m_1798602749076",
@@ -188,12 +231,15 @@
       "contact": "",
       "colorIdx": 2,
       "tasks": {},
-      "personalTasks": []
+      "personalTasks": [],
+      "roles": [
+        "ครอบครัว"
+      ]
     },
     {
       "id": "m_1798602757438",
       "name": "ก้านก้วย เทพรักษา",
-      "role": "ครอบครัว",
+      "role": "ครอบครัว / ดูแลงานผิดกฎหมาย",
       "code": "",
       "contact": "",
       "colorIdx": 3,
@@ -204,12 +250,17 @@
           "updatedAt": "30/12/69 20:58"
         }
       },
-      "personalTasks": []
+      "personalTasks": [],
+      "roles": [
+        "ครอบครัว",
+        "ดูแลงานผิดกฎหมาย"
+      ],
+      "dutyTasks": []
     },
     {
       "id": "m_1798602768122",
       "name": "พิมมา เทพรักษา",
-      "role": "ครอบครัว",
+      "role": "ครอบครัว / ดูแลงานผิดกฎหมาย",
       "code": "",
       "contact": "",
       "colorIdx": 4,
@@ -225,12 +276,17 @@
           "updatedAt": "30/12/69 20:58"
         }
       },
-      "personalTasks": []
+      "personalTasks": [],
+      "roles": [
+        "ครอบครัว",
+        "ดูแลงานผิดกฎหมาย"
+      ],
+      "dutyTasks": []
     },
     {
       "id": "m_1798602777022",
       "name": "บุญหล่น จงใจเก็บ",
-      "role": "ครอบครัว",
+      "role": "ครอบครัว / ดูแลงานเหมือง",
       "code": "",
       "contact": "",
       "colorIdx": 5,
@@ -241,12 +297,17 @@
           "updatedAt": "30/12/69 22:07"
         }
       },
-      "personalTasks": []
+      "personalTasks": [],
+      "roles": [
+        "ครอบครัว",
+        "ดูแลงานเหมือง"
+      ],
+      "dutyTasks": []
     },
     {
       "id": "m_1798602785915",
       "name": "พงศ์ เทพรักษา",
-      "role": "ครอบครัว",
+      "role": "ครอบครัว / ดูแลงานเหมือง",
       "code": "",
       "contact": "",
       "colorIdx": 0,
@@ -257,7 +318,12 @@
           "updatedAt": "30/12/69 22:07"
         }
       },
-      "personalTasks": []
+      "personalTasks": [],
+      "roles": [
+        "ครอบครัว",
+        "ดูแลงานเหมือง"
+      ],
+      "dutyTasks": []
     },
     {
       "id": "m_1798602794003",
@@ -273,12 +339,15 @@
           "updatedAt": "30/12/69 22:07"
         }
       },
-      "personalTasks": []
+      "personalTasks": [],
+      "roles": [
+        "ครอบครัว"
+      ]
     },
     {
       "id": "m_1798602801924",
       "name": "จ่อย เทพรักษา",
-      "role": "ผู้ช่วยผู่ใหญ่บ้าน",
+      "role": "ผู้ช่วยผู่ใหญ่บ้าน / การเงิน",
       "code": "",
       "contact": "",
       "colorIdx": 2,
@@ -289,7 +358,12 @@
           "updatedAt": "30/12/69 22:07"
         }
       },
-      "personalTasks": []
+      "personalTasks": [],
+      "roles": [
+        "ผู้ช่วยผู่ใหญ่บ้าน",
+        "การเงิน"
+      ],
+      "dutyTasks": []
     },
     {
       "id": "m_1798602824525",
@@ -299,7 +373,10 @@
       "contact": "",
       "colorIdx": 3,
       "tasks": {},
-      "personalTasks": []
+      "personalTasks": [],
+      "roles": [
+        "ครอบครัว"
+      ]
     },
     {
       "id": "m_1798602833526",
@@ -309,7 +386,10 @@
       "contact": "",
       "colorIdx": 4,
       "tasks": {},
-      "personalTasks": []
+      "personalTasks": [],
+      "roles": [
+        "ผู้ใหญ่บ้าน"
+      ]
     },
     {
       "id": "m_1798602841765",
@@ -318,8 +398,17 @@
       "code": "",
       "contact": "",
       "colorIdx": 5,
-      "tasks": {},
-      "personalTasks": []
+      "tasks": {
+        "t_1798638077097": {
+          "note": "",
+          "status": "done",
+          "updatedAt": "1/1/70 09:45"
+        }
+      },
+      "personalTasks": [],
+      "roles": [
+        "ครอบครัว"
+      ]
     }
   ],
   "stashCategories": [
@@ -466,10 +555,10 @@
       "id": "w_1798601810012",
       "serial": "1798082134-2907",
       "model": "Schofield",
-      "ownerId": "",
+      "ownerId": "m1",
       "status": "vault",
-      "note": "[ ของบ้าน ]",
-      "updatedAt": "30/12/69 10:37"
+      "note": "[ ของบ้าน ] พี่ชินคืนให้เปา 30/12/69",
+      "updatedAt": "31/12/69 02:18"
     },
     {
       "mediaId": "media_schofield_0",
